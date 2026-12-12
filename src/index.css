@@ -1,0 +1,548 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --app-bg-start: #F2EFE9;
+    --app-bg-end: #EAE5DB;
+    --sheet-bg: #FFFDF9;
+    --panel-bg: rgba(255, 253, 249, 0.78);
+    --panel-solid: #EFECE4;
+    --surface-hover: rgba(31, 36, 48, 0.055);
+    --border-hairline: rgba(31, 36, 48, 0.085);
+    --text-primary: #1F2430;
+    --text-muted: #5C6374;
+    --text-subtle: #8890A0;
+
+    /* Fixed Global App UI Pale Sage Green — Maestro OS / Orchestra DNA */
+    --ui-accent: #5C8B65;
+    --ui-accent-bright: #7AA983;
+    --ui-accent-btn-bg: #8FB996;
+    --ui-accent-btn-text: #131D15;
+    --ui-accent-tint: rgba(143, 185, 150, 0.16);
+    --ui-accent-glow: rgba(143, 185, 150, 0.25);
+
+    --glass-bg: rgba(255, 253, 249, 0.76);
+    --glass-border: rgba(31, 36, 48, 0.085);
+    --glass-specular: rgba(255, 255, 255, 0.75);
+    --glass-shadow: 0 16px 46px rgba(31, 36, 48, 0.09);
+    --sheet-levitation: 0 28px 75px rgba(31, 36, 48, 0.13), 0 0 48px rgba(143, 185, 150, 0.12), 0 0 0 1px rgba(31, 36, 48, 0.06);
+  }
+
+  .dark {
+    --app-bg-start: #04070D;
+    --app-bg-end: #091118;
+    --sheet-bg: #131822;
+    --panel-bg: rgba(12, 18, 26, 0.65);
+    --panel-solid: #0C121A;
+    --surface-hover: rgba(255, 255, 255, 0.06);
+    --border-hairline: rgba(255, 255, 255, 0.08);
+    --text-primary: #E8ECF4;
+    --text-muted: #9BA4B5;
+    --text-subtle: #646E82;
+
+    /* Fixed Global App UI Pale Sage Green — Maestro OS / Orchestra DNA */
+    --ui-accent: #8FB996;
+    --ui-accent-bright: #A3C9A8;
+    --ui-accent-btn-bg: #8FB996;
+    --ui-accent-btn-text: #0C140E;
+    --ui-accent-tint: rgba(143, 185, 150, 0.14);
+    --ui-accent-glow: rgba(143, 185, 150, 0.26);
+
+    --glass-bg: rgba(12, 18, 26, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-specular: rgba(255, 255, 255, 0.18);
+    --glass-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    --sheet-levitation: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 64px rgba(143, 185, 150, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.085);
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(155deg, var(--app-bg-start) 0%, var(--app-bg-end) 100%);
+    color: var(--text-primary);
+    transition: background 300ms ease-out, color 300ms ease-out;
+  }
+}
+
+/* Liquid Glass Capsule Surface with Specular Top Edge */
+.glass-capsule {
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(40px) saturate(145%);
+  -webkit-backdrop-filter: blur(40px) saturate(145%);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-specular);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Magnetic Liquid-Glass Surface (Cursor Spotlight + Optional 3D Tilt + Sheen) */
+.magnetic-glass {
+  position: relative;
+  overflow: hidden;
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(0);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.magnetic-glass::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--spot-opacity, 0);
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    320px circle at var(--mx, -999px) var(--my, -999px),
+    rgba(143, 185, 150, 0.24),
+    rgba(163, 201, 168, 0.08) 38%,
+    transparent 68%
+  );
+}
+
+.magnetic-sheen::after {
+  content: '';
+  position: absolute;
+  top: -35%;
+  left: -75%;
+  width: 55%;
+  height: 170%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transform: translateX(0) rotate(22deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 35%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.05) 65%,
+    transparent 100%
+  );
+  transition:
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.magnetic-sheen:hover::after {
+  opacity: 1;
+  transform: translateX(340%) rotate(22deg);
+}
+
+/* Magnetic Spring Button Physics */
+.spring-btn {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    background-color 200ms ease,
+    filter 200ms ease;
+}
+
+.spring-btn:hover:not(:disabled) {
+  transform: translateY(-1.5px) scale(1.015);
+  box-shadow: 0 8px 24px rgba(143, 185, 150, 0.24);
+}
+
+.spring-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.95);
+}
+
+/* Choreographed Staggered Entrance Animations */
+@keyframes header-slide-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes panel-reveal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes title-illuminate {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes view-cinematic-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.976) translateY(8px);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes partition-sheet-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.982);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes sheet-breathe {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes mozart-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mozart-shimmer-sweep {
+  0% {
+    transform: translateX(-115%);
+    opacity: 0.95;
+  }
+  65% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(125%);
+    opacity: 0;
+  }
+}
+
+.header-enter {
+  animation: header-slide-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.panel-enter-left {
+  animation: panel-reveal 480ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+
+.panel-enter-right {
+  animation: panel-reveal 480ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.title-illuminate {
+  animation: title-illuminate 560ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.title-illuminate-delayed {
+  animation: title-illuminate 580ms cubic-bezier(0.22, 1, 0.36, 1) 210ms both;
+}
+
+.view-cinematic-enter {
+  animation: view-cinematic-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sheet-enter {
+  animation: partition-sheet-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Organic levitation breathing in reading/idle state, instantly stabilizes when editing */
+#partition-document-sheet.sheet-breathe:not(:focus-within) {
+  animation:
+    partition-sheet-enter 320ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    sheet-breathe 6.4s ease-in-out 360ms infinite;
+}
+
+#partition-document-sheet.sheet-breathe:focus-within {
+  transform: translateY(0);
+}
+
+/* Mozart Rotating Orbital Ring (idle -> accelerated when thinking/modifying) */
+.mozart-orbit-ring {
+  animation: mozart-orbit-spin 7.5s linear infinite;
+  transform-origin: center;
+}
+
+.mozart-orbit-ring-fast {
+  animation: mozart-orbit-spin 1.15s linear infinite;
+  transform-origin: center;
+}
+
+/* Mozart Modification Shimmer Sweep Overlay */
+.mozart-shimmer-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 20;
+  box-shadow: 0 0 0 1.5px rgba(143, 185, 150, 0.55), 0 0 26px rgba(143, 185, 150, 0.22);
+}
+
+.mozart-shimmer-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 15%,
+    rgba(143, 185, 150, 0.22) 42%,
+    rgba(163, 201, 168, 0.45) 50%,
+    rgba(143, 185, 150, 0.22) 58%,
+    transparent 85%
+  );
+  animation: mozart-shimmer-sweep 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Partition Editorial Constellation Logo Animations (lg hero variant) */
+@keyframes partition-constellation-draw {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.15;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes partition-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+.partition-constellation-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: partition-constellation-draw 720ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.partition-star-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: partition-star-twinkle 4.2s ease-in-out infinite;
+}
+
+@keyframes landing-gate-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.965) translateY(8px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes landing-gate-exit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.045);
+    filter: blur(10px);
+  }
+}
+
+@keyframes landing-badge-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.landing-gate-enter {
+  animation: landing-gate-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.landing-gate-exit {
+  animation: landing-gate-exit 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+.landing-badge-dot {
+  animation: landing-badge-pulse 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magnetic-glass,
+  .spring-btn {
+    transition: none;
+    transform: none !important;
+  }
+  .magnetic-sheen::after,
+  .mozart-shimmer-overlay::after {
+    display: none;
+  }
+  .header-enter,
+  .panel-enter-left,
+  .panel-enter-right,
+  .title-illuminate,
+  .title-illuminate-delayed,
+  .view-cinematic-enter,
+  .sheet-enter,
+  .mozart-orbit-ring,
+  .mozart-orbit-ring-fast,
+  .partition-constellation-line,
+  .partition-star-twinkle,
+  .landing-gate-enter,
+  .landing-gate-exit,
+  .landing-badge-dot,
+  #partition-document-sheet.sheet-breathe:not(:focus-within) {
+    animation: none !important;
+    filter: none !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+}
+
+/* Editorial Drop Cap on 1st Paragraph */
+.partition-drop-cap::first-letter {
+  float: left;
+  font-size: 3.1em;
+  line-height: 0.85;
+  padding-right: 0.12em;
+  padding-top: 0.04em;
+  font-weight: 700;
+  color: var(--doc-accent-color, var(--doc-text-primary));
+}
+
+/* Rich text editable placeholder */
+[contenteditable][data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: var(--doc-text-subtle, var(--text-subtle));
+  pointer-events: none;
+}
+
+/* Hide scrollbars cleanly where used */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-hairline);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-subtle);
+}
+
+/* Print / Clean PDF Export Styles */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #1f2430 !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-container {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .print-sheet:not([data-custom-bg="true"]) {
+    background: #ffffff !important;
+  }
+
+  .print-sheet:not([data-custom-text="true"]) {
+    color: #1f2430 !important;
+    --doc-text-primary: #1f2430 !important;
+    --doc-text-muted: #525866 !important;
+    --doc-text-subtle: #788091 !important;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

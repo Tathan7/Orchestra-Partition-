@@ -1,0 +1,6 @@
+{
+  "name": "Partition — Orchestra Suite",
+  "description": "Application souveraine de création, mise en page et personnalisation avancée de documents, membre de la suite Orchestra.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
