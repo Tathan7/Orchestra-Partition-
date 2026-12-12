@@ -567,6 +567,7 @@ export default function App() {
     const created = createDocumentFromTemplate(templateId, language, null);
     setDocuments((prev) => [created, ...prev]);
     setActiveDocumentId(created.id);
+    setViewMode('sheet');
   };
 
   const handleCreateFolder = (name: string) => {

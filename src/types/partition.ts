@@ -141,7 +141,39 @@ export interface PartitionDocument {
   blocks: PartitionBlock[];
 }
 
-export type TemplateId = 'cornell' | 'executive' | 'meeting' | 'essay' | 'blank';
+export type TemplateCategoryId =
+  | 'studies'
+  | 'finance'
+  | 'business'
+  | 'productivity'
+  | 'career'
+  | 'writing';
+
+export type TemplateId =
+  | 'study-plan'
+  | 'cornell'
+  | 'synthesis-sheet'
+  | 'thesis-plan'
+  | 'grades-tracker'
+  | 'balance-sheet'
+  | 'monthly-budget'
+  | 'income-statement'
+  | 'investment-memo'
+  | 'executive'
+  | 'meeting'
+  | 'commercial-proposal'
+  | 'project-roadmap'
+  | 'weekly-planner'
+  | 'daily-timeblocking'
+  | 'habit-tracker'
+  | 'launch-checklist'
+  | 'modern-cv'
+  | 'cover-letter'
+  | 'interview-prep'
+  | 'blank'
+  | 'essay'
+  | 'book-notes'
+  | 'creative-brief';
 
 export type AITier = 1 | 2 | 3;
 

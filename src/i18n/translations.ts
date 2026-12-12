@@ -52,11 +52,28 @@ export interface TranslationSchema {
   templates: {
     modalTitle: string;
     modalSubtitle: string;
-    cornell: { name: string; desc: string };
-    executive: { name: string; desc: string };
-    meeting: { name: string; desc: string };
-    essay: { name: string; desc: string };
-    blank: { name: string; desc: string };
+    searchPlaceholder: string;
+    allCategories: string;
+    essentialsTitle: string;
+    popularBadge: string;
+    useBtn: string;
+    blocksLabel: string;
+    hasTableLabel: string;
+    hasColumnsLabel: string;
+    emptySearch: string;
+    resetSearch: string;
+    categories: {
+      studies: string;
+      finance: string;
+      business: string;
+      productivity: string;
+      career: string;
+      writing: string;
+    };
+    items: Record<
+      import('../types/partition').TemplateId,
+      { name: string; desc: string }
+    >;
   };
   library: {
     title: string;
@@ -561,27 +578,123 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       cornell: 'Cornell',
     },
     templates: {
-      modalTitle: 'Nouveau document',
+      modalTitle: 'Galerie de modèles',
       modalSubtitle: 'Choisissez une structure prête à l’emploi ou partez d’une feuille vierge.',
-      cornell: {
-        name: 'Fiche de révision Cornell',
-        desc: 'Indices à gauche, notes structurées à droite, encadré formule et synthèse.',
+      searchPlaceholder: 'Rechercher un modèle (ex: budget, cornell, CV, bilan)...',
+      allCategories: 'Tous',
+      essentialsTitle: '★ Essentiels & Plus utilisés',
+      popularBadge: 'Populaire',
+      useBtn: 'Utiliser',
+      blocksLabel: 'blocs',
+      hasTableLabel: 'Tableau',
+      hasColumnsLabel: 'Colonnes',
+      emptySearch: 'Aucun modèle ne correspond à votre recherche.',
+      resetSearch: 'Réinitialiser le filtre',
+      categories: {
+        studies: 'Études & Révisions',
+        finance: 'Finance, Comptabilité & Analyse',
+        business: 'Business & Travail',
+        productivity: 'Productivité & Organisation',
+        career: 'Carrière & Candidatures',
+        writing: 'Écriture, Création & Basiques',
       },
-      executive: {
-        name: 'Rapport exécutif',
-        desc: 'Synthèse stratégique, tableau d’indicateurs clés et recommandations.',
-      },
-      meeting: {
-        name: 'Compte-rendu de réunion',
-        desc: 'Ordre du jour, décisions actées et tableau de suivi des actions.',
-      },
-      essay: {
-        name: 'Article / Essai',
-        desc: 'Typographie éditoriale Serif, citations et hiérarchie de lecture.',
-      },
-      blank: {
-        name: 'Document vierge',
-        desc: 'Feuille épurée prête pour votre mise en page libre.',
+      items: {
+        'study-plan': {
+          name: 'Study Plan / Planning de révision',
+          desc: 'Tableau hebdomadaire jour/matière/objectifs, encadré stratégie et checklist examens.',
+        },
+        cornell: {
+          name: 'Fiche de révision Cornell',
+          desc: 'Disposition 2 colonnes indices & notes détaillées avec encadré formule et synthèse.',
+        },
+        'synthesis-sheet': {
+          name: 'Fiche de Synthèse / Cours',
+          desc: 'Objectifs du chapitre, définitions clés, formules encadrées et exemples résolus.',
+        },
+        'thesis-plan': {
+          name: 'Plan de Mémoire / Dissertation',
+          desc: 'Problématique centrale, plan détaillé I / II / III, citations et bibliographie.',
+        },
+        'grades-tracker': {
+          name: 'Suivi des notes & coefficients',
+          desc: 'Tableau structuré par matière, coefficient, note obtenue et moyenne pondérée.',
+        },
+        'balance-sheet': {
+          name: 'Bilan / Suivi Comptable',
+          desc: 'Tableau structuré Actif / Passif / Soldes de trésorerie et notes de clôture.',
+        },
+        'monthly-budget': {
+          name: 'Budget Mensuel & Trésorerie',
+          desc: 'Revenus, dépenses fixes, variables et épargne en tableau avec alerte de seuil.',
+        },
+        'income-statement': {
+          name: 'Compte de Résultat Simplifié',
+          desc: 'Tableau Produits, Charges d’exploitation, EBIT et résultat net détaillé.',
+        },
+        'investment-memo': {
+          name: 'Note d’Investissement / Marché',
+          desc: 'Thèse centrale, indicateurs clés en tableau, analyse des risques et verdict.',
+        },
+        executive: {
+          name: 'Rapport Exécutif',
+          desc: 'Synthèse stratégique, tableau d’indicateurs clés (KPI) et recommandations.',
+        },
+        meeting: {
+          name: 'Compte-rendu de Réunion',
+          desc: 'Participants, ordre du jour, décisions actées et tableau d’actions assignées.',
+        },
+        'commercial-proposal': {
+          name: 'Proposition Commerciale / Devis',
+          desc: 'Contexte client, tableau des livrables & tarifs, calendrier et conditions.',
+        },
+        'project-roadmap': {
+          name: 'Feuille de route Projet (Roadmap)',
+          desc: 'Tableau par phases, jalons critiques, priorités et points de vigilance.',
+        },
+        'weekly-planner': {
+          name: 'Weekly Planner (Semaine type)',
+          desc: 'Top 3 priorités de la semaine, planning quotidien en tableau et bilan.',
+        },
+        'daily-timeblocking': {
+          name: 'Daily Time-Blocking',
+          desc: 'Créneaux horaires dédiés, 3 priorités absolues et zone de notes rapides.',
+        },
+        'habit-tracker': {
+          name: 'Habit Tracker / Suivi d’habitudes',
+          desc: 'Grille 7 jours du lundi au dimanche avec cases à cocher et score hebdo.',
+        },
+        'launch-checklist': {
+          name: 'Checklist de Lancement / Départ',
+          desc: 'Listes structurées par étapes pour vérifier chaque point avant le jour J.',
+        },
+        'modern-cv': {
+          name: 'CV Moderne & Épuré',
+          desc: 'En-tête structuré, expériences chiffrées, formation et compétences en colonnes.',
+        },
+        'cover-letter': {
+          name: 'Lettre de Motivation',
+          desc: 'Mise en page éditoriale soignée : Accroche, Parcours chiffré et Projet commun.',
+        },
+        'interview-prep': {
+          name: 'Préparation d’Entretien (STAR)',
+          desc: 'Pitch 60s, matrice de réponses STAR en tableau et questions au recruteur.',
+        },
+        blank: {
+          name: 'Document Vierge',
+          desc: 'Feuille minimaliste épurée prête pour votre mise en page libre.',
+        },
+        essay: {
+          name: 'Article / Essai Éditorial',
+          desc: 'Chapeau littéraire, lettrine activée, sous-titres élégants et citations.',
+        },
+        'book-notes': {
+          name: 'Fiche de Lecture / Résumé',
+          desc: 'Métadonnées en tableau, idées majeures, citations favorites et plan d’action.',
+        },
+        'creative-brief': {
+          name: 'Cahier des Charges / Brief Créatif',
+          desc: 'Vision, cible & contraintes en colonnes et tableau des livrables attendus.',
+        },
       },
     },
     library: {
@@ -1120,27 +1233,123 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       cornell: 'Cornell',
     },
     templates: {
-      modalTitle: 'New document',
-      modalSubtitle: 'Pick a ready-to-use layout or start from a clean sheet.',
-      cornell: {
-        name: 'Cornell Study Sheet',
-        desc: 'Left cues column, structured notes on the right, formula callout and summary.',
+      modalTitle: 'Template Gallery',
+      modalSubtitle: 'Pick a ready-to-use structure or start from a clean sheet.',
+      searchPlaceholder: 'Search templates (e.g. budget, cornell, resume, balance)...',
+      allCategories: 'All',
+      essentialsTitle: '★ Essentials & Most Used',
+      popularBadge: 'Popular',
+      useBtn: 'Use',
+      blocksLabel: 'blocks',
+      hasTableLabel: 'Table',
+      hasColumnsLabel: 'Columns',
+      emptySearch: 'No templates match your search.',
+      resetSearch: 'Reset filter',
+      categories: {
+        studies: 'Study & Revision',
+        finance: 'Finance, Accounting & Analysis',
+        business: 'Business & Work',
+        productivity: 'Productivity & Planning',
+        career: 'Career & Applications',
+        writing: 'Writing, Creative & Basics',
       },
-      executive: {
-        name: 'Executive Report',
-        desc: 'Strategic summary, key metrics table, and actionable recommendations.',
-      },
-      meeting: {
-        name: 'Meeting Minutes',
-        desc: 'Agenda, agreed decisions, and an editable action-items tracker.',
-      },
-      essay: {
-        name: 'Article / Essay',
-        desc: 'Editorial Serif typography, pull quotes, and clear reading hierarchy.',
-      },
-      blank: {
-        name: 'Blank Document',
-        desc: 'Clean sheet ready for freeform modular layout.',
+      items: {
+        'study-plan': {
+          name: 'Study Plan / Revision Schedule',
+          desc: 'Weekly day/subject/goals table, strategy callout, and exam checklist.',
+        },
+        cornell: {
+          name: 'Cornell Study Sheet',
+          desc: '2-column cues & detailed notes layout with formula callout and summary.',
+        },
+        'synthesis-sheet': {
+          name: 'Course Synthesis Sheet',
+          desc: 'Chapter objectives, key definitions, boxed formulas, and worked examples.',
+        },
+        'thesis-plan': {
+          name: 'Thesis / Essay Outline',
+          desc: 'Central research question, structured I / II / III outline & bibliography.',
+        },
+        'grades-tracker': {
+          name: 'Grades & Weighted GPA Tracker',
+          desc: 'Structured table with subjects, weights, scores, and weighted average.',
+        },
+        'balance-sheet': {
+          name: 'Balance Sheet & Accounting Log',
+          desc: 'Structured Assets / Liabilities / Cash balances table and closing notes.',
+        },
+        'monthly-budget': {
+          name: 'Monthly Budget & Cashflow',
+          desc: 'Income, fixed & variable expenses, savings table, and threshold alert.',
+        },
+        'income-statement': {
+          name: 'Simplified Income Statement',
+          desc: 'Revenue, operating expenses, EBIT, and net income summary table.',
+        },
+        'investment-memo': {
+          name: 'Investment Memo / Market Brief',
+          desc: 'Core thesis, unit economics KPI table, risk mitigants, and verdict.',
+        },
+        executive: {
+          name: 'Executive Report',
+          desc: 'Strategic summary, key metrics KPI table, and priority recommendations.',
+        },
+        meeting: {
+          name: 'Meeting Minutes',
+          desc: 'Attendees, agenda, agreed decisions, and assigned action-items table.',
+        },
+        'commercial-proposal': {
+          name: 'Commercial Proposal / Quote',
+          desc: 'Client context, priced deliverables table, timeline, and payment terms.',
+        },
+        'project-roadmap': {
+          name: 'Project Roadmap',
+          desc: 'Phased schedule table with milestones, priorities, and risk watchpoints.',
+        },
+        'weekly-planner': {
+          name: 'Weekly Planner',
+          desc: 'Top 3 weekly outcomes, day-by-day focus table, and Friday review.',
+        },
+        'daily-timeblocking': {
+          name: 'Daily Time-Blocking',
+          desc: 'Hourly deep-work schedule table, top 3 priorities, and scratchpad.',
+        },
+        'habit-tracker': {
+          name: '7-Day Habit Tracker',
+          desc: 'Monday-to-Sunday habit matrix with checkboxes and weekly streak score.',
+        },
+        'launch-checklist': {
+          name: 'Launch / Departure Checklist',
+          desc: 'Stage-by-stage verification checklists before release or travel.',
+        },
+        'modern-cv': {
+          name: 'Modern Clean Resume / CV',
+          desc: 'Structured profile header, quantified experience, and 2-column skills.',
+        },
+        'cover-letter': {
+          name: 'Cover Letter',
+          desc: 'Polished editorial layout covering Opening Hook, Track Record, and Fit.',
+        },
+        'interview-prep': {
+          name: 'Interview Prep (STAR Matrix)',
+          desc: '60s pitch framework, STAR answer table, and smart questions to ask.',
+        },
+        blank: {
+          name: 'Blank Document',
+          desc: 'Clean minimalist sheet ready for freeform modular layout.',
+        },
+        essay: {
+          name: 'Editorial Article / Essay',
+          desc: 'Opening lead with drop cap, refined Serif headings, and pull quotes.',
+        },
+        'book-notes': {
+          name: 'Book Notes / Summary',
+          desc: 'Book metadata table, core ideas, favorite quotes, and action plan.',
+        },
+        'creative-brief': {
+          name: 'Project Spec / Creative Brief',
+          desc: 'Objectives, audience & constraints in columns, and deliverables table.',
+        },
       },
     },
     library: {
@@ -1679,27 +1888,123 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       cornell: '康奈尔',
     },
     templates: {
-      modalTitle: '新建文档',
-      modalSubtitle: '选择预设排版模板，或从空白文档开始创作。',
-      cornell: {
-        name: '康奈尔复习笔记',
-        desc: '左侧线索栏、右侧结构化笔记、公式框与底部总结。',
+      modalTitle: '模板画廊',
+      modalSubtitle: '选择结构化专业模板，或从空白页面自由创作。',
+      searchPlaceholder: '搜索模板（如：预算、康奈尔、简历、资产负债表）...',
+      allCategories: '全部',
+      essentialsTitle: '★ 精选与高频推荐',
+      popularBadge: '热门',
+      useBtn: '使用模板',
+      blocksLabel: '个区块',
+      hasTableLabel: '含表格',
+      hasColumnsLabel: '双栏',
+      emptySearch: '没有找到匹配的模板。',
+      resetSearch: '重置筛选',
+      categories: {
+        studies: '学习与复习',
+        finance: '财务、会计与分析',
+        business: '商务与办公',
+        productivity: '效率与日程管理',
+        career: '求职与个人发展',
+        writing: '写作、创意与基础',
       },
-      executive: {
-        name: '高管汇报',
-        desc: '战略摘要、关键指标表格与可执行建议。',
-      },
-      meeting: {
-        name: '会议纪要',
-        desc: '会议议程、已定决议以及可编辑的行动跟踪表。',
-      },
-      essay: {
-        name: '文章 / 随笔',
-        desc: '衬线编辑排版、引言区块与清晰阅读层级。',
-      },
-      blank: {
-        name: '空白文档',
-        desc: '纯净页面，自由组合模块化区块。',
+      items: {
+        'study-plan': {
+          name: '每周复习计划 (Study Plan)',
+          desc: '含每日科目日程表、复习策略提示框与考前核对清单。',
+        },
+        cornell: {
+          name: '康奈尔复习笔记',
+          desc: '经典双栏线索与详细笔记布局，配公式框与底部总结。',
+        },
+        'synthesis-sheet': {
+          name: '课程知识精要卡',
+          desc: '学习目标、核心定义、公式定理框与典型例题解析。',
+        },
+        'thesis-plan': {
+          name: '学位论文 / 专题大纲',
+          desc: '核心研究问题、三段式论证结构与参考文献清单。',
+        },
+        'grades-tracker': {
+          name: '成绩与学分绩点跟踪表',
+          desc: '内置科目、权重、单科成绩与加权平均核算表格。',
+        },
+        'balance-sheet': {
+          name: '资产负债表与财务核算',
+          desc: '结构化资产、负债、资金净额对比表与结账附注。',
+        },
+        'monthly-budget': {
+          name: '月度预算与现金流规划',
+          desc: '收入、固定与弹性支出、储蓄对比表及警戒线提示框。',
+        },
+        'income-statement': {
+          name: '简易损益表（利润表）',
+          desc: '营业收入、直接成本、营业利润 EBIT 与净利润汇总表。',
+        },
+        'investment-memo': {
+          name: '投资备忘录 / 市场研报',
+          desc: '核心投资论点、单位经济指标表、风险缓释与投委结论。',
+        },
+        executive: {
+          name: '高管决策汇报',
+          desc: '战略摘要、关键绩效 KPI 指标表与可执行优先建议。',
+        },
+        meeting: {
+          name: '会议纪要',
+          desc: '参会人员、会议议程、核心决议与可编辑行动跟踪表。',
+        },
+        'commercial-proposal': {
+          name: '商业提案 / 报价单',
+          desc: '客户背景目标、交付清单与报价明细表、交付周期与条款。',
+        },
+        'project-roadmap': {
+          name: '项目路线图 (Roadmap)',
+          desc: '分阶段计划表、核心里程碑、优先级排序与风险提示。',
+        },
+        'weekly-planner': {
+          name: '周计划与复盘表',
+          desc: '本周三大核心目标、每日时间安排表与周末复盘。',
+        },
+        'daily-timeblocking': {
+          name: '每日时间块规划',
+          desc: '整点专注时段表、今日三大要务与随手灵感便签区。',
+        },
+        'habit-tracker': {
+          name: '7 天习惯打卡跟踪表',
+          desc: '周一至周日打卡矩阵，含勾选框与每周完成率统计。',
+        },
+        'launch-checklist': {
+          name: '上线发布 / 出行准备清单',
+          desc: '分阶段逐项核对清单，确保上线或出行万无一失。',
+        },
+        'modern-cv': {
+          name: '现代极简简历',
+          desc: '结构化个人简介、量化工作经历与双栏教育及技能展示。',
+        },
+        'cover-letter': {
+          name: '求职信',
+          desc: '优雅编辑版式：开篇切入、过往量化成果与未来合作展望。',
+        },
+        'interview-prep': {
+          name: '面试准备手册 (STAR)',
+          desc: '60 秒自我介绍框架、STAR 案例矩阵表与反问面试官问题。',
+        },
+        blank: {
+          name: '空白文档',
+          desc: '纯净极简页面，自由组合模块化内容区块。',
+        },
+        essay: {
+          name: '专题文章 / 随笔',
+          desc: '开篇首字下沉、衬线标题层级与优雅引言区块。',
+        },
+        'book-notes': {
+          name: '读书笔记 / 书籍精要',
+          desc: '书籍元数据表、核心观点提炼、精彩摘录与个人行动计划。',
+        },
+        'creative-brief': {
+          name: '需求规格书 / 创意简报',
+          desc: '愿景目标、双栏受众与约束条件及期望交付物清单表。',
+        },
       },
     },
     library: {
