@@ -114,7 +114,7 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm,.partition,.json"
+              accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm,.partition,.json,.csv,.tsv,.xml,.yaml,.yml,.rtf,.js,.jsx,.ts,.tsx,.py,.sql,.css,.java,.cpp,.c,.h,.rs,.go,.sh"
               onChange={handleFileChange}
               className="hidden"
             />

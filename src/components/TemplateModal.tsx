@@ -11,15 +11,20 @@ import {
   Compass,
   Feather,
   File,
+  FileCheck2,
   FileSpreadsheet,
   FileText,
+  FlaskConical,
+  FolderCheck,
   GraduationCap,
   Layers,
   ListChecks,
   Mail,
   MessageSquareQuote,
+  PenTool,
   PieChart,
   Receipt,
+  ScrollText,
   Search,
   Sparkles,
   TrendingUp,
@@ -57,6 +62,18 @@ function getTemplateIcon(id: TemplateId): React.ReactNode {
   const cls = 'w-4 h-4';
   switch (id) {
     case 'study-plan':
+      return <ScrollText className={cls} />;
+    case 'research-proposal':
+      return <FlaskConical className={cls} />;
+    case 'statement-of-purpose':
+      return <PenTool className={cls} />;
+    case 'recommendation-letter':
+      return <FileCheck2 className={cls} />;
+    case 'academic-cv':
+      return <GraduationCap className={cls} />;
+    case 'scholarship-dossier':
+      return <FolderCheck className={cls} />;
+    case 'revision-schedule':
       return <CalendarDays className={cls} />;
     case 'cornell':
       return <Columns2 className={cls} />;

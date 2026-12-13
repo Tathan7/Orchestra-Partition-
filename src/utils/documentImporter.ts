@@ -3,6 +3,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { uid } from '../data/templates';
 import { HeadingLevel, PartitionBlock, PartitionDocument } from '../types/partition';
+import { detectCodeLanguage, isCodeFilename } from './codeHighlighter';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -40,7 +41,7 @@ export function getTableParts(block: PartitionBlock): {
   };
 }
 
-function buildDocumentShell(
+export function buildDocumentShell(
   title: string,
   blocks: PartitionBlock[],
   subtitle = ''
@@ -906,6 +907,24 @@ export async function importAnyFileToDocument(file: File): Promise<PartitionDocu
 
   if (lower.endsWith('.md') || lower.endsWith('.markdown')) {
     return parseMarkdownToDocument(file.name, rawText);
+  }
+
+  if (isCodeFilename(file.name)) {
+    const detectedLang = detectCodeLanguage(file.name, rawText);
+    const title = file.name;
+    return buildDocumentShell(
+      title,
+      [
+        {
+          id: uid('blk'),
+          type: 'code',
+          codeFilename: file.name,
+          codeLanguage: detectedLang,
+          content: rawText,
+        },
+      ],
+      `${detectedLang.toUpperCase()} · ${rawText.split('\n').length} lines`
+    );
   }
 
   return parsePlainTextToDocument(file.name, rawText);

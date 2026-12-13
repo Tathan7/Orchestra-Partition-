@@ -22,6 +22,9 @@ export interface TranslationSchema {
     snapshots: string;
     settings: string;
     pageSettings: string;
+    convertBtn: string;
+    quizBtn: string;
+    codeViewerBtn: string;
   };
   welcome: {
     kicker: string;
@@ -63,6 +66,7 @@ export interface TranslationSchema {
     emptySearch: string;
     resetSearch: string;
     categories: {
+      admissions: string;
       studies: string;
       finance: string;
       business: string;
@@ -78,6 +82,7 @@ export interface TranslationSchema {
   library: {
     title: string;
     importBtn: string;
+    convertBtn: string;
     searchPlaceholder: string;
     newFolder: string;
     newFolderPlaceholder: string;
@@ -112,6 +117,8 @@ export interface TranslationSchema {
       table: string;
       divider: string;
       columns: string;
+      quiz: string;
+      code: string;
     };
     calloutVariants: {
       definition: string;
@@ -524,6 +531,102 @@ export interface TranslationSchema {
     dontShowAgain: string;
     importError: string;
   };
+  converterModal: {
+    title: string;
+    subtitle: string;
+    useActiveDoc: string;
+    dropPrompt: string;
+    replaceFile: string;
+    parsing: string;
+    supportedInput: string;
+    detectedBadge: string;
+    blocksLabel: string;
+    tablesPreserved: string;
+    targetLabel: string;
+    beforeTitle: string;
+    afterTitle: string;
+    clientOnlyNote: string;
+    openInStudio: string;
+    downloadBtn: string;
+    downloaded: string;
+    genericError: string;
+  };
+  quizModal: {
+    title: string;
+    questionsUnit: string;
+    tabPractice: string;
+    tabCreate: string;
+    emptyTitle: string;
+    emptySubtitle: string;
+    goToCreator: string;
+    singleView: string;
+    allView: string;
+    improveWithMozart: string;
+    progressLabel: string;
+    restartAll: string;
+    finalScore: string;
+    retryWrong: string;
+    prevBtn: string;
+    nextBtn: string;
+    hintBtn: string;
+    mozartExplanation: string;
+    quizTitleLabel: string;
+    difficultyLabel: string;
+    difficulties: { easy: string; intermediate: string; exam: string };
+    generatorTitle: string;
+    generatorPlaceholder: string;
+    generateBtn: string;
+    generating: string;
+    generatedAiNotice: string;
+    generatedLocalNotice: string;
+    pasteTitle: string;
+    extractFromDoc: string;
+    pastePlaceholder: string;
+    parseBtn: string;
+    parsedSuccess: string;
+    parseEmpty: string;
+    noQuestionsInDoc: string;
+    enhanceBannerTitle: string;
+    enhanceBannerDesc: string;
+    addBonusCheck: string;
+    enhancing: string;
+    enhancedAiNotice: string;
+    enhancedLocalNotice: string;
+    aiError: string;
+    editorListTitle: string;
+    addQuestionBtn: string;
+    newQuestionPlaceholder: string;
+    markCorrectTip: string;
+    hintPlaceholder: string;
+    explanationPlaceholder: string;
+    exportStudent: string;
+    exportAnswerKey: string;
+    saveToDocBtn: string;
+    savedToDocNotice: string;
+    launchInteractive: string;
+  };
+  codeViewerModal: {
+    title: string;
+    untitledSnippet: string;
+    linesUnit: string;
+    openFileBtn: string;
+    editBtn: string;
+    viewBtn: string;
+    wrapBtn: string;
+    copyBtn: string;
+    copiedBtn: string;
+    downloadBtn: string;
+    fullscreenBtn: string;
+    mozartExplain: string;
+    mozartBugs: string;
+    mozartComment: string;
+    commentsReadyNotice: string;
+    savedToDoc: string;
+    updateDocBlock: string;
+    insertDocBlock: string;
+    mozartPanelTitle: string;
+    applyCommentsBtn: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationSchema> = {
@@ -549,6 +652,9 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       snapshots: 'Instantanés',
       settings: 'Paramètres Maestro OS',
       pageSettings: 'Studio PAO',
+      convertBtn: '⇄ Convertir',
+      quizBtn: 'Mode QCM Interactif',
+      codeViewerBtn: 'Lecteur de code',
     },
     welcome: {
       kicker: 'Orchestra · Maestro OS Spatial Suite',
@@ -580,7 +686,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     templates: {
       modalTitle: 'Galerie de modèles',
       modalSubtitle: 'Choisissez une structure prête à l’emploi ou partez d’une feuille vierge.',
-      searchPlaceholder: 'Rechercher un modèle (ex: budget, cornell, CV, bilan)...',
+      searchPlaceholder: 'Rechercher un modèle (ex: Study Plan, thèse, bourse, cornell, bilan)...',
       allCategories: 'Tous',
       essentialsTitle: '★ Essentiels & Plus utilisés',
       popularBadge: 'Populaire',
@@ -591,7 +697,8 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       emptySearch: 'Aucun modèle ne correspond à votre recherche.',
       resetSearch: 'Réinitialiser le filtre',
       categories: {
-        studies: 'Études & Révisions',
+        admissions: 'Candidatures Master, Bourses & Recherche',
+        studies: 'Études & Cours',
         finance: 'Finance, Comptabilité & Analyse',
         business: 'Business & Travail',
         productivity: 'Productivité & Organisation',
@@ -600,7 +707,31 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       },
       items: {
         'study-plan': {
-          name: 'Study Plan / Planning de révision',
+          name: 'Study Plan — Candidature Master',
+          desc: 'En-tête officiel, parcours académique, motivation, tableau des cours ciblés et projet pro.',
+        },
+        'research-proposal': {
+          name: 'Proposition de Thèse / Research Proposal',
+          desc: 'Résumé, problématique, revue de littérature en tableau, méthodologie et calendrier.',
+        },
+        'statement-of-purpose': {
+          name: 'Statement of Purpose (SoP)',
+          desc: 'Lettre de motivation académique : accroche intellectuelle, projets, adéquation & vision.',
+        },
+        'recommendation-letter': {
+          name: 'Lettre de Recommandation (Professeur)',
+          desc: 'En-tête institutionnel, contexte académique et grille structurée d’évaluation.',
+        },
+        'academic-cv': {
+          name: 'CV Académique International',
+          desc: 'Formation, publications, mémoires, recherche, compétences techniques & distinctions.',
+        },
+        'scholarship-dossier': {
+          name: 'Dossier de Bourse — Synthèse',
+          desc: 'Tableau de suivi officiel des pièces, certificats de langue, échéances et statuts.',
+        },
+        'revision-schedule': {
+          name: 'Planning de révision',
           desc: 'Tableau hebdomadaire jour/matière/objectifs, encadré stratégie et checklist examens.',
         },
         cornell: {
@@ -700,6 +831,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     library: {
       title: 'Bibliothèque',
       importBtn: 'Importer',
+      convertBtn: '⇄ Convertir',
       searchPlaceholder: 'Rechercher un document...',
       newFolder: 'Nouveau dossier',
       newFolderPlaceholder: 'Nom du dossier',
@@ -734,6 +866,8 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         table: 'Tableau',
         divider: 'Séparateur',
         columns: '2 Colonnes / Cornell',
+        quiz: 'QCM Interactif',
+        code: 'Bloc de code',
       },
       calloutVariants: {
         definition: 'Définition',
@@ -1181,6 +1315,102 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       dontShowAgain: 'Ne plus afficher au démarrage',
       importError: 'Impossible de lire ce fichier. Vérifiez qu’il n’est pas protégé ou corrompu.',
     },
+    converterModal: {
+      title: 'Convertisseur Universel de Fichiers',
+      subtitle: 'Conversion instantanée 100 % côté client avec préservation maximale des tableaux.',
+      useActiveDoc: 'Document actif',
+      dropPrompt: 'Glissez-déposez un fichier ici ou cliquez pour parcourir',
+      replaceFile: 'Remplacer le fichier',
+      parsing: 'Analyse et détection du format...',
+      supportedInput: 'PDF · DOCX · MD · HTML · TXT · JSON · CSV · XML · YAML · RTF · .partition · Code (.js, .ts, .py, .sql, .css...)',
+      detectedBadge: 'Détecté',
+      blocksLabel: 'bloc(s)',
+      tablesPreserved: 'tableau(x) préservé(s)',
+      targetLabel: 'Format de sortie souhaité',
+      beforeTitle: 'Aperçu Avant',
+      afterTitle: 'Aperçu Après',
+      clientOnlyNote: 'Aucun fichier n’est envoyé sur un serveur tiers.',
+      openInStudio: 'Ouvrir dans Partition Studio',
+      downloadBtn: 'Télécharger le fichier converti',
+      downloaded: 'Fichier téléchargé ✓',
+      genericError: 'Impossible de convertir ce fichier.',
+    },
+    quizModal: {
+      title: 'Quiz Studio & QCM Interactif',
+      questionsUnit: 'question(s)',
+      tabPractice: 'Révision / Entraînement',
+      tabCreate: 'Création & Mozart',
+      emptyTitle: 'Aucune question dans ce QCM pour l’instant',
+      emptySubtitle: 'Générez un QCM avec Mozart, collez un QCM existant ou ajoutez des questions manuellement.',
+      goToCreator: 'Créer ou importer un QCM',
+      singleView: 'Question par question',
+      allView: 'Vue complète',
+      improveWithMozart: '✨ Améliorer le QCM avec Mozart',
+      progressLabel: 'Progression',
+      restartAll: 'Tout recommencer',
+      finalScore: 'Score final',
+      retryWrong: 'Réessayer les erreurs',
+      prevBtn: 'Précédent',
+      nextBtn: 'Suivant',
+      hintBtn: 'Indice',
+      mozartExplanation: 'Explication de Mozart',
+      quizTitleLabel: 'Titre du QCM',
+      difficultyLabel: 'Niveau',
+      difficulties: { easy: 'Facile', intermediate: 'Intermédiaire', exam: 'Examen' },
+      generatorTitle: 'Création IA / Locale par Mozart',
+      generatorPlaceholder: 'Ex : Génère un QCM de 5 questions sur l’économie internationale...',
+      generateBtn: '✨ Générer le QCM',
+      generating: 'Génération du QCM...',
+      generatedAiNotice: '✓ QCM généré sur mesure par Mozart.',
+      generatedLocalNotice: '✓ QCM synthétisé en local (Étage 1). Activez l’Étage 2/3 pour une génération IA complète.',
+      pasteTitle: 'Importer / Coller un QCM existant',
+      extractFromDoc: 'Extraire du document actif',
+      pastePlaceholder: 'Collez vos questions (ex: 1. Question ? / A) Choix 1 / B) Choix 2 / Réponse: A)...',
+      parseBtn: 'Structurer ce QCM',
+      parsedSuccess: 'question(s) détectée(s) et structurée(s).',
+      parseEmpty: 'Aucune question reconnue. Numérotez vos questions (1., Q1:) ou ajoutez « ? ».',
+      noQuestionsInDoc: 'Aucune question structurée trouvée dans le document actif.',
+      enhanceBannerTitle: 'Amélioration intelligente par Mozart',
+      enhanceBannerDesc: 'Reformule les intitulés, crée des distracteurs crédibles et rédige les explications pédagogiques.',
+      addBonusCheck: '+ 3 questions bonus',
+      enhancing: 'Amélioration en cours...',
+      enhancedAiNotice: '✓ QCM enrichi et corrigé par Mozart.',
+      enhancedLocalNotice: '✓ QCM nettoyé et enrichi localement (Étage 1).',
+      aiError: 'Erreur lors de la génération Mozart.',
+      editorListTitle: 'Questions du QCM',
+      addQuestionBtn: 'Ajouter une question',
+      newQuestionPlaceholder: 'Nouvelle question...',
+      markCorrectTip: 'Définir comme bonne réponse',
+      hintPlaceholder: 'Indice optionnel...',
+      explanationPlaceholder: 'Explication pédagogique...',
+      exportStudent: 'Version Élève (sans réponses)',
+      exportAnswerKey: 'Version Corrigé (avec réponses)',
+      saveToDocBtn: 'Insérer / Mettre à jour dans le document',
+      savedToDocNotice: '✓ QCM enregistré dans le document.',
+      launchInteractive: 'Mode Interactif',
+    },
+    codeViewerModal: {
+      title: 'Lecteur de Code Universel',
+      untitledSnippet: 'extrait-code',
+      linesUnit: 'lignes',
+      openFileBtn: 'Ouvrir un fichier',
+      editBtn: 'Éditer',
+      viewBtn: 'Coloration',
+      wrapBtn: 'Retour à la ligne',
+      copyBtn: 'Copier',
+      copiedBtn: 'Copié',
+      downloadBtn: 'Télécharger le fichier',
+      fullscreenBtn: 'Plein écran',
+      mozartExplain: 'Expliquer ligne par ligne',
+      mozartBugs: 'Détecter bugs / améliorations',
+      mozartComment: 'Insérer des commentaires',
+      commentsReadyNotice: '✓ Code commenté prêt ci-dessous. Cliquez sur « Appliquer » pour remplacer le code.',
+      savedToDoc: 'Enregistré ✓',
+      updateDocBlock: 'Mettre à jour le bloc',
+      insertDocBlock: 'Insérer dans le document',
+      mozartPanelTitle: 'Analyse Mozart Code',
+      applyCommentsBtn: 'Appliquer le code commenté',
+    },
   },
   en: {
     brand: {
@@ -1204,6 +1434,9 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       snapshots: 'Snapshots',
       settings: 'Maestro OS Settings',
       pageSettings: 'Layout Studio',
+      convertBtn: '⇄ Convert',
+      quizBtn: 'Interactive Quiz Mode',
+      codeViewerBtn: 'Code Reader',
     },
     welcome: {
       kicker: 'Orchestra · Maestro OS Spatial Suite',
@@ -1235,7 +1468,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     templates: {
       modalTitle: 'Template Gallery',
       modalSubtitle: 'Pick a ready-to-use structure or start from a clean sheet.',
-      searchPlaceholder: 'Search templates (e.g. budget, cornell, resume, balance)...',
+      searchPlaceholder: 'Search templates (e.g. Study Plan, Research Proposal, Cornell, Balance)...',
       allCategories: 'All',
       essentialsTitle: '★ Essentials & Most Used',
       popularBadge: 'Popular',
@@ -1246,7 +1479,8 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       emptySearch: 'No templates match your search.',
       resetSearch: 'Reset filter',
       categories: {
-        studies: 'Study & Revision',
+        admissions: 'Master’s Applications, Scholarships & Research',
+        studies: 'Study & Courses',
         finance: 'Finance, Accounting & Analysis',
         business: 'Business & Work',
         productivity: 'Productivity & Planning',
@@ -1255,8 +1489,32 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       },
       items: {
         'study-plan': {
-          name: 'Study Plan / Revision Schedule',
-          desc: 'Weekly day/subject/goals table, strategy callout, and exam checklist.',
+          name: 'Study Plan — Master’s Application',
+          desc: 'Official admission header, background, motivation, target curriculum table & career goals.',
+        },
+        'research-proposal': {
+          name: 'Research Proposal / Thesis Project',
+          desc: 'Abstract, research question, literature review table, methodology & semester timeline.',
+        },
+        'statement-of-purpose': {
+          name: 'Statement of Purpose (SoP)',
+          desc: 'Academic admissions essay: intellectual hook, key projects, program fit & vision.',
+        },
+        'recommendation-letter': {
+          name: 'Recommendation Letter (Faculty)',
+          desc: 'Institutional header, mentorship context, and structured competency evaluation table.',
+        },
+        'academic-cv': {
+          name: 'International Academic CV',
+          desc: 'Education, theses & publications, research assistantships, skills & distinctions.',
+        },
+        'scholarship-dossier': {
+          name: 'Scholarship Dossier Tracker',
+          desc: 'Master checklist table for transcripts, language scores, Study Plan, references & status.',
+        },
+        'revision-schedule': {
+          name: 'Weekly Revision Schedule',
+          desc: 'Day/subject/goals table, active recall strategy callout, and exam checklist.',
         },
         cornell: {
           name: 'Cornell Study Sheet',
@@ -1355,6 +1613,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     library: {
       title: 'Library',
       importBtn: 'Import',
+      convertBtn: '⇄ Convert',
       searchPlaceholder: 'Search documents...',
       newFolder: 'New folder',
       newFolderPlaceholder: 'Folder name',
@@ -1389,6 +1648,8 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         table: 'Table',
         divider: 'Divider',
         columns: '2 Columns / Cornell',
+        quiz: 'Interactive Quiz',
+        code: 'Code Block',
       },
       calloutVariants: {
         definition: 'Definition',
@@ -1836,6 +2097,102 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       dontShowAgain: 'Don’t show again on startup',
       importError: 'Could not read this file. Please ensure it is not encrypted or corrupted.',
     },
+    converterModal: {
+      title: 'Universal File Converter',
+      subtitle: '100% client-side instant conversion with maximum table preservation.',
+      useActiveDoc: 'Active document',
+      dropPrompt: 'Drag & drop any supported file here or click to browse',
+      replaceFile: 'Replace file',
+      parsing: 'Detecting format & parsing...',
+      supportedInput: 'PDF · DOCX · MD · HTML · TXT · JSON · CSV · XML · YAML · RTF · .partition · Code (.js, .ts, .py, .sql, .css...)',
+      detectedBadge: 'Detected',
+      blocksLabel: 'block(s)',
+      tablesPreserved: 'table(s) preserved',
+      targetLabel: 'Output Format',
+      beforeTitle: 'Before Preview',
+      afterTitle: 'After Preview',
+      clientOnlyNote: 'Zero server upload — processed locally in your browser.',
+      openInStudio: 'Open in Partition Studio',
+      downloadBtn: 'Download converted file',
+      downloaded: 'Downloaded ✓',
+      genericError: 'Could not convert this file.',
+    },
+    quizModal: {
+      title: 'Quiz Studio & Interactive QCM',
+      questionsUnit: 'question(s)',
+      tabPractice: 'Review / Practice',
+      tabCreate: 'Create & Mozart AI',
+      emptyTitle: 'No questions in this quiz yet',
+      emptySubtitle: 'Generate a quiz with Mozart, paste an existing QCM, or add questions manually.',
+      goToCreator: 'Create or import a quiz',
+      singleView: 'One by one',
+      allView: 'Full list',
+      improveWithMozart: '✨ Improve Quiz with Mozart',
+      progressLabel: 'Progress',
+      restartAll: 'Restart all',
+      finalScore: 'Final Score',
+      retryWrong: 'Retry mistakes',
+      prevBtn: 'Previous',
+      nextBtn: 'Next',
+      hintBtn: 'Hint',
+      mozartExplanation: 'Mozart Explanation',
+      quizTitleLabel: 'Quiz Title',
+      difficultyLabel: 'Difficulty',
+      difficulties: { easy: 'Easy', intermediate: 'Intermediate', exam: 'Exam' },
+      generatorTitle: 'Mozart Generator (AI / Local)',
+      generatorPlaceholder: 'e.g. Generate a 10-question quiz on macroeconomics...',
+      generateBtn: '✨ Generate Quiz',
+      generating: 'Generating quiz...',
+      generatedAiNotice: '✓ Quiz tailored by Mozart AI.',
+      generatedLocalNotice: '✓ Quiz synthesized locally (Tier 1). Enable Tier 2/3 for full AI generation.',
+      pasteTitle: 'Paste / Import Existing Quiz',
+      extractFromDoc: 'Extract from active doc',
+      pastePlaceholder: 'Paste questions (e.g. 1. Question? / A) Choice 1 / B) Choice 2 / Answer: A)...',
+      parseBtn: 'Structure Quiz',
+      parsedSuccess: 'question(s) parsed cleanly.',
+      parseEmpty: 'No questions detected. Number questions (1., Q1:) or end stems with "?".',
+      noQuestionsInDoc: 'No structured questions found in the active document.',
+      enhanceBannerTitle: 'Smart Quiz Enhancement by Mozart',
+      enhanceBannerDesc: 'Polishes stems, builds plausible distractors, and writes detailed explanations.',
+      addBonusCheck: '+ 3 bonus questions',
+      enhancing: 'Enhancing quiz...',
+      enhancedAiNotice: '✓ Quiz polished and enriched by Mozart.',
+      enhancedLocalNotice: '✓ Quiz cleaned and enhanced locally (Tier 1).',
+      aiError: 'Mozart generation error.',
+      editorListTitle: 'Quiz Questions',
+      addQuestionBtn: 'Add question',
+      newQuestionPlaceholder: 'New question...',
+      markCorrectTip: 'Mark as correct answer',
+      hintPlaceholder: 'Optional hint...',
+      explanationPlaceholder: 'Pedagogical explanation...',
+      exportStudent: 'Student Edition (no answers)',
+      exportAnswerKey: 'Answer Key (with explanations)',
+      saveToDocBtn: 'Insert / Update in Document',
+      savedToDocNotice: '✓ Quiz saved to document.',
+      launchInteractive: 'Interactive Mode',
+    },
+    codeViewerModal: {
+      title: 'Universal Code Reader',
+      untitledSnippet: 'code-snippet',
+      linesUnit: 'lines',
+      openFileBtn: 'Open file',
+      editBtn: 'Edit',
+      viewBtn: 'Highlight',
+      wrapBtn: 'Word wrap',
+      copyBtn: 'Copy',
+      copiedBtn: 'Copied',
+      downloadBtn: 'Download file',
+      fullscreenBtn: 'Fullscreen',
+      mozartExplain: 'Explain line by line',
+      mozartBugs: 'Detect bugs & improvements',
+      mozartComment: 'Insert inline comments',
+      commentsReadyNotice: '✓ Commented code ready below. Click "Apply" to update.',
+      savedToDoc: 'Saved ✓',
+      updateDocBlock: 'Update block',
+      insertDocBlock: 'Insert into document',
+      mozartPanelTitle: 'Mozart Code Analysis',
+      applyCommentsBtn: 'Apply commented code',
+    },
   },
   zh: {
     brand: {
@@ -1859,6 +2216,9 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       snapshots: '历史快照',
       settings: 'Maestro OS 设置',
       pageSettings: '排版工作室',
+      convertBtn: '⇄ 格式转换',
+      quizBtn: '互动测验 QCM',
+      codeViewerBtn: '代码阅读器',
     },
     welcome: {
       kicker: 'Orchestra · Maestro OS 空间套件',
@@ -1890,7 +2250,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     templates: {
       modalTitle: '模板画廊',
       modalSubtitle: '选择结构化专业模板，或从空白页面自由创作。',
-      searchPlaceholder: '搜索模板（如：预算、康奈尔、简历、资产负债表）...',
+      searchPlaceholder: '搜索模板（如：Study Plan、研究计划、奖学金、康奈尔、预算）...',
       allCategories: '全部',
       essentialsTitle: '★ 精选与高频推荐',
       popularBadge: '热门',
@@ -1901,7 +2261,8 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       emptySearch: '没有找到匹配的模板。',
       resetSearch: '重置筛选',
       categories: {
-        studies: '学习与复习',
+        admissions: '硕士申请、奖学金与研究计划',
+        studies: '课程学习与复习',
         finance: '财务、会计与分析',
         business: '商务与办公',
         productivity: '效率与日程管理',
@@ -1910,7 +2271,31 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       },
       items: {
         'study-plan': {
-          name: '每周复习计划 (Study Plan)',
+          name: 'Study Plan — 硕士申请学习计划',
+          desc: '含官方抬头表、学术背景、修课规划表、职业目标与学术写作提示。',
+        },
+        'research-proposal': {
+          name: '研究计划书 (Research Proposal)',
+          desc: '含摘要、科学问题、文献综述表、研究方法、分期进度表与参考文献。',
+        },
+        'statement-of-purpose': {
+          name: '学术目的陈述 (Statement of Purpose)',
+          desc: '标准研究生申请文书：学术切入点、科研项目、项目契合度与未来展望。',
+        },
+        'recommendation-letter': {
+          name: '学术推荐信（教授 / 导师版）',
+          desc: '规范院校抬头、结识背景说明与多维度学术能力评估矩阵表。',
+        },
+        'academic-cv': {
+          name: '国际学术简历 (Academic CV)',
+          desc: '教育背景、发表与学位论文、科研助教经历、技术工具与奖学金荣誉。',
+        },
+        'scholarship-dossier': {
+          name: '奖学金申请材料核对总表',
+          desc: '成绩单、学位证明、语言成绩、学习计划、推荐信截止日与状态总表。',
+        },
+        'revision-schedule': {
+          name: '每周复习计划',
           desc: '含每日科目日程表、复习策略提示框与考前核对清单。',
         },
         cornell: {
@@ -2010,6 +2395,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
     library: {
       title: '文档库',
       importBtn: '导入',
+      convertBtn: '⇄ 转换',
       searchPlaceholder: '搜索文档...',
       newFolder: '新建文件夹',
       newFolderPlaceholder: '文件夹名称',
@@ -2044,6 +2430,8 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         table: '表格',
         divider: '分隔线',
         columns: '双栏 / 康奈尔',
+        quiz: '互动测验 QCM',
+        code: '代码块',
       },
       calloutVariants: {
         definition: '定义',
@@ -2490,6 +2878,102 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       maestroShortcut: 'Maestro OS',
       dontShowAgain: '启动时不再显示',
       importError: '无法读取该文件，请确认文件未加密或损坏。',
+    },
+    converterModal: {
+      title: '万能文件格式转换器',
+      subtitle: '100% 浏览器本地实时转换，最大限度保留表格结构。',
+      useActiveDoc: '使用当前文档',
+      dropPrompt: '将任意支持的文件拖拽至此或点击选择',
+      replaceFile: '更换文件',
+      parsing: '正在识别格式并解析...',
+      supportedInput: 'PDF · DOCX · MD · HTML · TXT · JSON · CSV · XML · YAML · RTF · .partition · 代码 (.js, .ts, .py, .sql...)',
+      detectedBadge: '识别格式',
+      blocksLabel: '个区块',
+      tablesPreserved: '个表格已保留',
+      targetLabel: '选择目标导出格式',
+      beforeTitle: '转换前预览',
+      afterTitle: '转换后预览',
+      clientOnlyNote: '纯本地运行，绝不上传文件至任何服务器。',
+      openInStudio: '在 Partition Studio 中打开',
+      downloadBtn: '下载转换后的文件',
+      downloaded: '下载完成 ✓',
+      genericError: '无法转换该文件。',
+    },
+    quizModal: {
+      title: 'Quiz Studio 互动测验与 QCM',
+      questionsUnit: '道题',
+      tabPractice: '刷题 / 互动练习',
+      tabCreate: 'Mozart 出题与优化',
+      emptyTitle: '当前暂无测验题目',
+      emptySubtitle: '使用 Mozart 一键生成题库、粘贴现有试题，或手动添加题目。',
+      goToCreator: '创建或导入 QCM',
+      singleView: '逐题模式',
+      allView: '全部题目',
+      improveWithMozart: '✨ 使用 Mozart 优化题库',
+      progressLabel: '作答进度',
+      restartAll: '重新作答',
+      finalScore: '最终得分',
+      retryWrong: '重做错题',
+      prevBtn: '上一题',
+      nextBtn: '下一题',
+      hintBtn: '提示',
+      mozartExplanation: 'Mozart 解析',
+      quizTitleLabel: '测验标题',
+      difficultyLabel: '难度等级',
+      difficulties: { easy: '基础', intermediate: '进阶', exam: '考级' },
+      generatorTitle: 'Mozart 智能出题 (AI / 本地)',
+      generatorPlaceholder: '例如：围绕第 3 章生成 10 道宏观经济学选择题...',
+      generateBtn: '✨ 一键生成 QCM',
+      generating: '正在生成题库...',
+      generatedAiNotice: '✓ Mozart AI 已完成定制出题。',
+      generatedLocalNotice: '✓ 已在本地合成题库（第 1 阶）。开启第 2/3 阶可使用完整 AI 出题。',
+      pasteTitle: '粘贴 / 导入已有试题',
+      extractFromDoc: '从当前文档提取',
+      pastePlaceholder: '粘贴文本题目（例如 1. 问题？ / A) 选项1 / B) 选项2 / 答案: A）...',
+      parseBtn: '结构化识别试题',
+      parsedSuccess: '道题目已成功结构化。',
+      parseEmpty: '未识别到题目，请使用数字编号（1.、Q1:）或以问号结尾。',
+      noQuestionsInDoc: '当前文档中未检测到结构化试题。',
+      enhanceBannerTitle: 'Mozart 题库智能增强',
+      enhanceBannerDesc: '自动润色题干表达、完善高质量干扰项并补充详尽解析。',
+      addBonusCheck: '+ 额外补充 3 题',
+      enhancing: '正在优化题库...',
+      enhancedAiNotice: '✓ Mozart AI 已完成题库润色与解析补充。',
+      enhancedLocalNotice: '✓ 已在本地完成题库整理与增强（第 1 阶）。',
+      aiError: 'Mozart 生成失败。',
+      editorListTitle: '题目列表编辑',
+      addQuestionBtn: '添加题目',
+      newQuestionPlaceholder: '输入新题目...',
+      markCorrectTip: '设为正确答案',
+      hintPlaceholder: '可选提示...',
+      explanationPlaceholder: '教学解析...',
+      exportStudent: '学生版（隐藏答案）',
+      exportAnswerKey: '解析版（含答案与详解）',
+      saveToDocBtn: '插入 / 更新到当前文档',
+      savedToDocNotice: '✓ 已保存到当前文档。',
+      launchInteractive: '互动测验',
+    },
+    codeViewerModal: {
+      title: '全能代码阅读器',
+      untitledSnippet: '代码片段',
+      linesUnit: '行',
+      openFileBtn: '打开代码文件',
+      editBtn: '编辑',
+      viewBtn: '高亮视图',
+      wrapBtn: '自动换行',
+      copyBtn: '复制',
+      copiedBtn: '已复制',
+      downloadBtn: '下载文件',
+      fullscreenBtn: '全屏',
+      mozartExplain: '逐行讲解代码',
+      mozartBugs: '排查 Bug 与优化建议',
+      mozartComment: '自动插入教学注释',
+      commentsReadyNotice: '✓ 已生成带注释代码，点击下方“应用”即可更新。',
+      savedToDoc: '已保存 ✓',
+      updateDocBlock: '更新文档代码块',
+      insertDocBlock: '插入当前文档',
+      mozartPanelTitle: 'Mozart 代码解析',
+      applyCommentsBtn: '应用带注释代码',
     },
   },
 };

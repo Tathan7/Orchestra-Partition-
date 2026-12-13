@@ -4,20 +4,29 @@ import {
   ArrowDown,
   ArrowUp,
   BookOpen,
+  Check,
+  Code2,
   Columns2,
   Copy,
+  Download,
+  Edit3,
+  Eye,
   Heading as HeadingIcon,
   Lightbulb,
   List,
+  ListChecks,
   ListOrdered,
+  Maximize2,
   Minus,
   Pilcrow,
+  Play,
   Plus,
   Quote as QuoteIcon,
   Sigma,
   Sparkles,
   Table as TableIcon,
   Trash2,
+  WrapText,
 } from 'lucide-react';
 import { uid } from '../data/templates';
 import { TranslationSchema } from '../i18n/translations';
@@ -35,7 +44,15 @@ import {
   PartitionDocument,
 } from '../types/partition';
 import { runAIQuickAction, runSelectionAIAction } from '../utils/aiClient';
+import {
+  CODE_LANGUAGES,
+  getExtensionForLanguage,
+  getLanguageLabel,
+  TOKEN_COLOR_MAP,
+  tokenizeCodeLine,
+} from '../utils/codeHighlighter';
 import { getTableParts, tryParseTextAsTable } from '../utils/documentImporter';
+import { downloadFile } from '../utils/exporters';
 import {
   cleanSelectionText,
   convertTextToBlock,
@@ -124,6 +141,13 @@ interface DocumentEditorProps {
   focusBlockId?: string | null;
   onConsumeFocusBlock?: () => void;
   mozartShimmerBlockIds?: string[];
+  onOpenQuizModal?: (blockId?: string) => void;
+  onOpenCodeViewer?: (target: {
+    blockId?: string;
+    filename?: string;
+    language?: string;
+    code: string;
+  }) => void;
 }
 
 function stripTagsForStats(str: string): string {
@@ -141,6 +165,8 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
   focusBlockId,
   onConsumeFocusBlock,
   mozartShimmerBlockIds = [],
+  onOpenQuizModal,
+  onOpenCodeViewer,
 }) => {
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [aiBusyBlockId, setAiBusyBlockId] = useState<string | null>(null);
@@ -149,6 +175,9 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
   const [capturedSel, setCapturedSel] = useState<CapturedSelection | null>(null);
   const [selBusy, setSelBusy] = useState(false);
   const [highlightedBlockId, setHighlightedBlockId] = useState<string | null>(null);
+  const [editingCodeBlockIds, setEditingCodeBlockIds] = useState<Record<string, boolean>>({});
+  const [wrappedCodeBlockIds, setWrappedCodeBlockIds] = useState<Record<string, boolean>>({});
+  const [copiedCodeBlockId, setCopiedCodeBlockId] = useState<string | null>(null);
 
   // Per-document independent PAO Studio tokens
   const accentHex = getDocumentAccentHex(doc.settings, themeMode);
@@ -209,6 +238,11 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
         const { headers, rows } = getTableParts(b);
         headers.forEach((h) => textChunks.push(h));
         rows.forEach((r) => r.forEach((c) => textChunks.push(c)));
+      } else if (b.type === 'quiz') {
+        textChunks.push(b.quizTitle || '');
+        (b.quizQuestions ?? []).forEach((q) => textChunks.push(q.question, ...q.options));
+      } else if (b.type === 'code') {
+        textChunks.push(b.content || '');
       }
     });
 
@@ -300,6 +334,51 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
           rightTitle: lang === 'fr' ? 'Notes détaillées' : lang === 'zh' ? '详细笔记' : 'Detailed Notes',
           leftContent: '',
           rightContent: '',
+        };
+      case 'quiz':
+        return {
+          id: uid('blk'),
+          type: 'quiz',
+          quizTitle: lang === 'fr' ? 'QCM de révision' : lang === 'zh' ? '互动测试 QCM' : 'Practice Quiz',
+          quizDifficulty: 'intermediate',
+          quizQuestions: [
+            {
+              id: uid('q'),
+              question:
+                lang === 'fr'
+                  ? 'Quelle affirmation résume le mieux ce concept clé ?'
+                  : lang === 'zh'
+                  ? '以下哪项最准确概括了该核心概念？'
+                  : 'Which statement best summarizes this core concept?',
+              options: [
+                lang === 'fr' ? 'Réponse exacte (à personnaliser)' : lang === 'zh' ? '核心正确表述（可编辑）' : 'Correct statement (editable)',
+                lang === 'fr' ? 'Proposition voisine incomplète' : lang === 'zh' ? '片面混淆选项' : 'Incomplete alternative',
+                lang === 'fr' ? 'Contre-exemple hors sujet' : lang === 'zh' ? '脱离语境的反例' : 'Off-topic counterexample',
+                lang === 'fr' ? 'Aucune des réponses précédentes' : lang === 'zh' ? '以上均不正确' : 'None of the above',
+              ],
+              correctIndex: 0,
+              hint:
+                lang === 'fr'
+                  ? 'Relisez la définition principale ci-dessus.'
+                  : lang === 'zh'
+                  ? '提示：回顾上方核心定义。'
+                  : 'Re-read the main definition above.',
+              explanation:
+                lang === 'fr'
+                  ? 'Cliquez sur « ✨ Améliorer avec Mozart » pour enrichir automatiquement ce QCM.'
+                  : lang === 'zh'
+                  ? '点击“✨ 使用 Mozart 优化”可自动润色题干、干扰项与解析。'
+                  : 'Click "✨ Improve with Mozart" to automatically polish questions and distractors.',
+            },
+          ],
+        };
+      case 'code':
+        return {
+          id: uid('blk'),
+          type: 'code',
+          codeLanguage: 'typescript',
+          codeFilename: 'snippet.ts',
+          content: `// ${lang === 'fr' ? 'Bloc de code Partition' : lang === 'zh' ? 'Partition 代码块' : 'Partition Code Block'}\nfunction solve(items: number[]): number {\n  return items.reduce((sum, n) => sum + n, 0);\n}`,
         };
     }
   };
@@ -399,6 +478,8 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
     { type: 'list', label: t.editor.blockTypes.list, icon: <List className="w-4 h-4" /> },
     { type: 'table', label: t.editor.blockTypes.table, icon: <TableIcon className="w-4 h-4" /> },
     { type: 'columns', label: t.editor.blockTypes.columns, icon: <Columns2 className="w-4 h-4" /> },
+    { type: 'quiz', label: t.editor.blockTypes.quiz, icon: <ListChecks className="w-4 h-4" /> },
+    { type: 'code', label: t.editor.blockTypes.code, icon: <Code2 className="w-4 h-4" /> },
     { type: 'divider', label: t.editor.blockTypes.divider, icon: <Minus className="w-4 h-4" /> },
   ];
 
@@ -993,7 +1074,9 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
             const canRunAi =
               aiConfig.tier > 1 &&
               block.type !== 'divider' &&
-              block.type !== 'table';
+              block.type !== 'table' &&
+              block.type !== 'quiz' &&
+              block.type !== 'code';
 
             return (
               <div
@@ -1735,6 +1818,238 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                     </div>
                   </div>
                 )}
+
+                {block.type === 'quiz' && (() => {
+                  const qs = block.quizQuestions ?? [];
+                  return (
+                    <div
+                      className="print-avoid-break rounded-xl p-4 sm:p-5 space-y-3"
+                      style={{
+                        backgroundColor: docTokens.panelBg,
+                        border: `1px solid ${docTokens.hairline}`,
+                      }}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <ListChecks className="w-4 h-4 shrink-0" style={{ color: accentHex }} />
+                          <input
+                            type="text"
+                            value={block.quizTitle ?? ''}
+                            onChange={(e) => updateBlock(block.id, { quizTitle: e.target.value })}
+                            placeholder={t.quizModal.quizTitleLabel}
+                            className="bg-transparent outline-none font-semibold text-sm text-[var(--doc-text-primary)] w-full"
+                          />
+                        </div>
+
+                        <div className="no-print flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] text-[var(--doc-text-subtle)] px-2 py-0.5 rounded border border-[var(--doc-hairline)]">
+                            {qs.length} {t.quizModal.questionsUnit}
+                          </span>
+                          {onOpenQuizModal && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenQuizModal(block.id)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all hover:opacity-90"
+                              style={{
+                                backgroundColor: '#8FB996',
+                                color: '#091118',
+                              }}
+                            >
+                              <Play className="w-3 h-3" />
+                              <span>{t.quizModal.launchInteractive}</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="space-y-2.5">
+                        {qs.slice(0, 4).map((q, qIdx) => (
+                          <div
+                            key={q.id}
+                            className="rounded-lg p-3 space-y-1.5"
+                            style={{ border: `1px solid ${docTokens.hairline}` }}
+                          >
+                            <div className="text-xs font-semibold text-[var(--doc-text-primary)]">
+                              {qIdx + 1}. {q.question}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-[var(--doc-text-muted)]">
+                              {q.options.map((opt, oIdx) => (
+                                <div key={oIdx} className="flex items-center gap-1.5">
+                                  <span
+                                    className="w-4 h-4 rounded text-[10px] font-mono flex items-center justify-center shrink-0"
+                                    style={{
+                                      border: `1px solid ${docTokens.hairline}`,
+                                      color: oIdx === q.correctIndex ? accentHex : undefined,
+                                    }}
+                                  >
+                                    {String.fromCharCode(65 + oIdx)}
+                                  </span>
+                                  <span className="truncate">{opt}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                        {qs.length > 4 && (
+                          <div className="text-[11px] text-[var(--doc-text-subtle)]">
+                            +{qs.length - 4} {t.quizModal.questionsUnit}…
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {block.type === 'code' && (() => {
+                  const codeLang = block.codeLanguage || 'typescript';
+                  const isEditing = Boolean(editingCodeBlockIds[block.id]);
+                  const isWrapped = Boolean(wrappedCodeBlockIds[block.id]);
+                  const codeLines = (block.content ?? '').replace(/\r\n/g, '\n').split('\n');
+
+                  return (
+                    <div className="print-avoid-break rounded-xl overflow-hidden border border-[#8FB996]/30 bg-[#0A0F17] text-[#E6EDF5] shadow-md">
+                      {/* Code Block Header */}
+                      <div className="no-print px-3.5 py-2 border-b border-white/10 bg-[#0F1622] flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Code2 className="w-3.5 h-3.5 text-[#8FB996] shrink-0" />
+                          <input
+                            type="text"
+                            value={block.codeFilename ?? ''}
+                            onChange={(e) => updateBlock(block.id, { codeFilename: e.target.value })}
+                            placeholder={t.codeViewerModal.untitledSnippet}
+                            className="bg-transparent outline-none text-xs font-mono text-[#E6EDF5] placeholder:text-white/35 w-32 sm:w-44"
+                          />
+                          <select
+                            value={codeLang}
+                            onChange={(e) => updateBlock(block.id, { codeLanguage: e.target.value })}
+                            className="px-2 py-0.5 rounded bg-white/5 border border-white/15 text-[11px] font-mono text-[#8FB996] outline-none"
+                          >
+                            {CODE_LANGUAGES.map((l) => (
+                              <option key={l.id} value={l.id} className="bg-[#0F1622] text-[#E6EDF5]">
+                                {l.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingCodeBlockIds((prev) => ({ ...prev, [block.id]: !isEditing }))
+                            }
+                            className={`px-2 py-1 rounded text-[11px] flex items-center gap-1 transition-colors ${
+                              isEditing ? 'bg-[#8FB996] text-[#091118] font-semibold' : 'text-white/70 hover:text-white hover:bg-white/10'
+                            }`}
+                          >
+                            {isEditing ? <Eye className="w-3 h-3" /> : <Edit3 className="w-3 h-3" />}
+                            <span>{isEditing ? t.codeViewerModal.viewBtn : t.codeViewerModal.editBtn}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setWrappedCodeBlockIds((prev) => ({ ...prev, [block.id]: !isWrapped }))
+                            }
+                            className={`p-1 rounded transition-colors ${
+                              isWrapped ? 'bg-[#8FB996]/20 text-[#8FB996]' : 'text-white/65 hover:text-white hover:bg-white/10'
+                            }`}
+                            title={t.codeViewerModal.wrapBtn}
+                          >
+                            <WrapText className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              void navigator.clipboard?.writeText(block.content ?? '');
+                              setCopiedCodeBlockId(block.id);
+                              setTimeout(() => setCopiedCodeBlockId(null), 1600);
+                            }}
+                            className="p-1 rounded text-white/65 hover:text-white hover:bg-white/10 transition-colors"
+                            title={t.codeViewerModal.copyBtn}
+                          >
+                            {copiedCodeBlockId === block.id ? (
+                              <Check className="w-3.5 h-3.5 text-[#8FB996]" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const ext = getExtensionForLanguage(codeLang);
+                              const name = block.codeFilename?.trim() || `snippet.${ext}`;
+                              downloadFile(name, block.content ?? '', 'text/plain;charset=utf-8');
+                            }}
+                            className="p-1 rounded text-white/65 hover:text-white hover:bg-white/10 transition-colors"
+                            title={t.codeViewerModal.downloadBtn}
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </button>
+
+                          {onOpenCodeViewer && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onOpenCodeViewer({
+                                  blockId: block.id,
+                                  filename: block.codeFilename,
+                                  language: codeLang,
+                                  code: block.content ?? '',
+                                })
+                              }
+                              className="px-2 py-1 rounded bg-[#8FB996]/15 border border-[#8FB996]/35 hover:bg-[#8FB996]/25 text-[11px] font-medium text-[#8FB996] flex items-center gap-1 transition-colors"
+                            >
+                              <Sparkles className="w-3 h-3" />
+                              <span>Mozart</span>
+                              <Maximize2 className="w-3 h-3 ml-0.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Code Surface */}
+                      {isEditing ? (
+                        <textarea
+                          rows={Math.min(18, Math.max(4, codeLines.length + 1))}
+                          value={block.content ?? ''}
+                          onChange={(e) => updateBlock(block.id, { content: e.target.value })}
+                          spellCheck={false}
+                          className="w-full p-4 bg-[#0A0F17] text-[#E6EDF5] font-mono text-[12.5px] leading-[1.6] outline-none resize-y"
+                        />
+                      ) : (
+                        <div className="p-3.5 overflow-x-auto font-mono text-[12px] leading-[1.6]">
+                          <div className="hidden print:block text-[10px] text-[#8FB996] mb-1">
+                            {block.codeFilename || getLanguageLabel(codeLang)}
+                          </div>
+                          {codeLines.map((line, lIdx) => {
+                            const tokens = tokenizeCodeLine(line, codeLang);
+                            return (
+                              <div key={lIdx} className="flex items-start gap-3">
+                                <span className="w-7 shrink-0 select-none text-right text-[10.5px] text-[#556377] tabular-nums">
+                                  {lIdx + 1}
+                                </span>
+                                <span
+                                  className={`flex-1 ${
+                                    isWrapped ? 'whitespace-pre-wrap break-all' : 'whitespace-pre'
+                                  }`}
+                                >
+                                  {tokens.map((tok, tIdx) => (
+                                    <span key={tIdx} style={{ color: TOKEN_COLOR_MAP[tok.kind] }}>
+                                      {tok.value}
+                                    </span>
+                                  ))}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             );
           })}

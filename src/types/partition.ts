@@ -36,7 +36,9 @@ export type BlockType =
   | 'list'
   | 'table'
   | 'divider'
-  | 'columns';
+  | 'columns'
+  | 'quiz'
+  | 'code';
 
 export type CalloutVariant = 'definition' | 'tip' | 'alert' | 'formula';
 
@@ -45,6 +47,17 @@ export type HeadingLevel = 1 | 2 | 3;
 export type ListStyle = 'bullet' | 'numbered';
 
 export type ColumnRatio = '30-70' | '40-60' | '50-50';
+
+export type QuizDifficulty = 'easy' | 'intermediate' | 'exam';
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation?: string;
+  hint?: string;
+}
 
 export interface PartitionBlock {
   id: string;
@@ -66,6 +79,11 @@ export interface PartitionBlock {
   rightTitle?: string;
   rightContent?: string;
   columnRatio?: ColumnRatio;
+  quizTitle?: string;
+  quizDifficulty?: QuizDifficulty;
+  quizQuestions?: QuizQuestion[];
+  codeLanguage?: string;
+  codeFilename?: string;
 }
 
 export interface DocumentSettings {
@@ -142,6 +160,7 @@ export interface PartitionDocument {
 }
 
 export type TemplateCategoryId =
+  | 'admissions'
   | 'studies'
   | 'finance'
   | 'business'
@@ -151,6 +170,12 @@ export type TemplateCategoryId =
 
 export type TemplateId =
   | 'study-plan'
+  | 'research-proposal'
+  | 'statement-of-purpose'
+  | 'recommendation-letter'
+  | 'academic-cv'
+  | 'scholarship-dossier'
+  | 'revision-schedule'
   | 'cornell'
   | 'synthesis-sheet'
   | 'thesis-plan'

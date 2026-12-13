@@ -354,12 +354,20 @@ export const AIConnectorModal: React.FC<AIConnectorModalProps> = ({
                   <span className="text-[var(--text-muted)] block">{t.aiModal.model}</span>
                   <input
                     type="text"
+                    list={draft.cloudProvider === 'groq' ? 'partition-groq-models' : undefined}
                     value={draft.cloudModel}
                     onChange={(e) =>
                       setDraft((prev) => ({ ...prev, cloudModel: e.target.value }))
                     }
                     className="w-full px-3 py-2 rounded-md border border-[var(--border-hairline)] bg-[var(--sheet-bg)] text-[var(--text-primary)] outline-none font-mono"
                   />
+                  {draft.cloudProvider === 'groq' && (
+                    <datalist id="partition-groq-models">
+                      <option value="llama-3.3-70b-versatile" />
+                      <option value="openai/gpt-oss-120b" />
+                      <option value="llama-3.1-8b-instant" />
+                    </datalist>
+                  )}
                 </label>
               </div>
 

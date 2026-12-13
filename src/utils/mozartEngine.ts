@@ -90,6 +90,13 @@ export function countDocumentWords(doc: PartitionDocument): number {
       const { headers, rows } = getTableParts(b);
       headers.forEach((h) => chunks.push(stripHtmlTags(h)));
       rows.forEach((r) => r.forEach((c) => chunks.push(stripHtmlTags(c))));
+    } else if (b.type === 'quiz') {
+      chunks.push(b.quizTitle || '');
+      (b.quizQuestions ?? []).forEach((q) => {
+        chunks.push(q.question, ...q.options);
+      });
+    } else if (b.type === 'code') {
+      chunks.push(b.content || '');
     }
   }
   const joined = chunks.join(' ').trim();

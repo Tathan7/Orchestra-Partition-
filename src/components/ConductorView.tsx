@@ -45,6 +45,8 @@ function countBlockWords(block: PartitionBlock): number {
     raw = [...(block.headers ?? []), ...(block.rows ?? []).flat()].join(' ');
   } else if (block.type === 'columns') {
     raw = `${block.leftContent ?? ''} ${block.rightContent ?? ''}`;
+  } else if (block.type === 'quiz') {
+    raw = [block.quizTitle ?? '', ...(block.quizQuestions ?? []).map((q) => q.question)].join(' ');
   } else {
     raw = stripHtmlTags(block.content ?? '');
   }
@@ -68,6 +70,12 @@ function getBlockSnippet(block: PartitionBlock, t: TranslationSchema): string {
   if (block.type === 'divider') return '———';
   if (block.type === 'columns') {
     return `${block.leftTitle || 'Cues'} / ${block.rightTitle || 'Notes'}`;
+  }
+  if (block.type === 'quiz') {
+    return `${block.quizTitle || 'QCM'} (${block.quizQuestions?.length ?? 0} Q)`;
+  }
+  if (block.type === 'code') {
+    return `${block.codeFilename || block.codeLanguage || 'Code'} · ${(block.content ?? '').split('\n').length}L`;
   }
   return stripHtmlTags(block.content || '').slice(0, 78) || '…';
 }

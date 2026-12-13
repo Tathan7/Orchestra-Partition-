@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowLeftRight,
   ChevronDown,
   ChevronRight,
   Copy,
@@ -27,6 +28,7 @@ interface LibrarySidebarProps {
   t: TranslationSchema;
   onSelectDocument: (id: string) => void;
   onOpenImport: () => void;
+  onOpenConverter?: () => void;
   onCreateFolder: (name: string) => void;
   onToggleFolder: (id: string) => void;
   onRenameDocument: (id: string, newTitle: string) => void;
@@ -46,6 +48,7 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
   t,
   onSelectDocument,
   onOpenImport,
+  onOpenConverter,
   onCreateFolder,
   onToggleFolder,
   onRenameDocument,
@@ -288,14 +291,27 @@ export const LibrarySidebar: React.FC<LibrarySidebarProps> = ({
           />
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenImport}
-          className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border-hairline)] hover:border-[var(--ui-accent)]/40 hover:bg-[var(--ui-accent-tint)] text-xs font-medium text-[var(--text-primary)] transition-all duration-200"
-        >
-          <Upload className="w-3.5 h-3.5" style={{ color: 'var(--ui-accent)' }} />
-          <span>{t.library.importBtn}</span>
-        </button>
+        <div className={onOpenConverter ? 'grid grid-cols-2 gap-1.5' : ''}>
+          <button
+            type="button"
+            onClick={onOpenImport}
+            className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--border-hairline)] hover:border-[var(--ui-accent)]/40 hover:bg-[var(--ui-accent-tint)] text-xs font-medium text-[var(--text-primary)] transition-all duration-200"
+          >
+            <Upload className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--ui-accent)' }} />
+            <span className="truncate">{t.library.importBtn}</span>
+          </button>
+
+          {onOpenConverter && (
+            <button
+              type="button"
+              onClick={onOpenConverter}
+              className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--border-hairline)] hover:border-[var(--ui-accent)]/40 hover:bg-[var(--ui-accent-tint)] text-xs font-medium text-[var(--text-primary)] transition-all duration-200"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--ui-accent)' }} />
+              <span className="truncate">{t.library.convertBtn.replace(/^⇄\s*/, '')}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* New Folder Input */}

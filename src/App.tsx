@@ -8,10 +8,12 @@ import {
   ArrowLeftRight,
   ArrowUpRight,
   Clock,
+  Code2,
   Cpu,
   Download,
   FileText,
   HelpCircle,
+  ListChecks,
   Menu,
   Moon,
   Music2,
@@ -25,15 +27,18 @@ import {
   X,
 } from 'lucide-react';
 import { AIConnectorModal } from './components/AIConnectorModal';
+import { CodeViewerModal, CodeViewerTarget } from './components/CodeViewerModal';
 import { ConductorView } from './components/ConductorView';
 import { DocumentEditor } from './components/DocumentEditor';
 import { ExportModal } from './components/ExportModal';
+import { FileConverterModal } from './components/FileConverterModal';
 import { ImportExportModal } from './components/ImportExportModal';
 import { LandingGate } from './components/LandingGate';
 import { LibrarySidebar } from './components/LibrarySidebar';
 import { MacTerminal, PartitionSDKInterface } from './components/MacTerminal';
 import { MozartDrawer } from './components/MozartDrawer';
 import { PartitionLogo } from './components/PartitionLogo';
+import { QuizStudioModal } from './components/QuizStudioModal';
 import { SettingsModal } from './components/SettingsModal';
 import { SnapshotsModal } from './components/SnapshotsModal';
 import { SpatialBackdrop } from './components/SpatialBackdrop';
@@ -62,6 +67,8 @@ import {
   PartitionBlock,
   PartitionDocument,
   PartitionFolder,
+  QuizDifficulty,
+  QuizQuestion,
   TemplateId,
 } from './types/partition';
 import { DEFAULT_AI_CONFIG, normalizeCloudBaseUrl } from './utils/aiClient';
@@ -236,6 +243,11 @@ export default function App() {
   const [snapshotsModalOpen, setSnapshotsModalOpen] = useState<boolean>(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState<boolean>(false);
   const [tutorialModalOpen, setTutorialModalOpen] = useState<boolean>(false);
+  const [converterModalOpen, setConverterModalOpen] = useState<boolean>(false);
+  const [quizModalOpen, setQuizModalOpen] = useState<boolean>(false);
+  const [quizTargetBlockId, setQuizTargetBlockId] = useState<string | null>(null);
+  const [codeViewerOpen, setCodeViewerOpen] = useState<boolean>(false);
+  const [codeViewerTarget, setCodeViewerTarget] = useState<CodeViewerTarget | null>(null);
 
   const toolsMenuRef = useRef<HTMLDivElement>(null);
   const shimmerTimerRef = useRef<number | null>(null);
@@ -633,6 +645,80 @@ export default function App() {
   const handleImportDocument = (doc: PartitionDocument) => {
     setDocuments((prev) => [doc, ...prev]);
     setActiveDocumentId(doc.id);
+    setViewMode('sheet');
+    if (doc.blocks.length === 1 && doc.blocks[0].type === 'code') {
+      setCodeViewerTarget({
+        blockId: doc.blocks[0].id,
+        filename: doc.blocks[0].codeFilename,
+        language: doc.blocks[0].codeLanguage,
+        code: doc.blocks[0].content ?? '',
+      });
+      setCodeViewerOpen(true);
+    }
+  };
+
+  const handleSaveQuizToDocument = (
+    payload: { title: string; difficulty: QuizDifficulty; questions: QuizQuestion[] },
+    targetBlockId?: string | null
+  ) => {
+    if (!activeDoc) return;
+    updateActiveDocument((prev) => {
+      const hasTarget = targetBlockId && prev.blocks.some((b) => b.id === targetBlockId && b.type === 'quiz');
+      const nextBlocks: PartitionBlock[] = hasTarget
+        ? prev.blocks.map((b) =>
+            b.id === targetBlockId
+              ? {
+                  ...b,
+                  quizTitle: payload.title,
+                  quizDifficulty: payload.difficulty,
+                  quizQuestions: payload.questions,
+                }
+              : b
+          )
+        : [
+            ...prev.blocks,
+            {
+              id: uid('blk'),
+              type: 'quiz',
+              quizTitle: payload.title,
+              quizDifficulty: payload.difficulty,
+              quizQuestions: payload.questions,
+            },
+          ];
+      return { ...prev, updatedAt: new Date().toISOString(), blocks: nextBlocks };
+    });
+  };
+
+  const handleSaveCodeToDocument = (
+    payload: { code: string; language: string; filename?: string },
+    targetBlockId?: string
+  ) => {
+    if (!activeDoc) return;
+    updateActiveDocument((prev) => {
+      const hasTarget = targetBlockId && prev.blocks.some((b) => b.id === targetBlockId && b.type === 'code');
+      const nextBlocks: PartitionBlock[] = hasTarget
+        ? prev.blocks.map((b) =>
+            b.id === targetBlockId
+              ? {
+                  ...b,
+                  content: payload.code,
+                  codeLanguage: payload.language,
+                  codeFilename: payload.filename,
+                }
+              : b
+          )
+        : [
+            ...prev.blocks,
+            {
+              id: uid('blk'),
+              type: 'code',
+              codeLanguage: payload.language,
+              codeFilename: payload.filename,
+              content: payload.code,
+            },
+          ];
+      return { ...prev, updatedAt: new Date().toISOString(), blocks: nextBlocks };
+    });
   };
 
   // Build window.PartitionSDK for Mac Terminal & local scripting
@@ -855,6 +941,19 @@ export default function App() {
             </span>
           </button>
 
+          {/* Interactive Quiz Studio Quick Launch */}
+          <button
+            type="button"
+            onClick={() => {
+              setQuizTargetBlockId(null);
+              setQuizModalOpen(true);
+            }}
+            className="spring-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border border-[var(--border-hairline)] bg-[var(--surface-hover)] hover:border-[var(--ui-accent)]/40 text-[var(--text-primary)] transition-colors whitespace-nowrap shrink-0"
+          >
+            <ListChecks className="w-3.5 h-3.5" style={{ color: 'var(--ui-accent)' }} />
+            <span>QCM</span>
+          </button>
+
           {/* Universal Export Button */}
           <button
             type="button"
@@ -963,6 +1062,41 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
+                    setConverterModalOpen(true);
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-[var(--surface-hover)] text-[var(--text-primary)] text-left transition-colors"
+                >
+                  <ArrowLeftRight className="w-3.5 h-3.5" style={{ color: 'var(--ui-accent)' }} />
+                  <span>{t.topbar.convertBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuizTargetBlockId(null);
+                    setQuizModalOpen(true);
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-[var(--surface-hover)] text-[var(--text-primary)] text-left transition-colors"
+                >
+                  <ListChecks className="w-3.5 h-3.5" style={{ color: 'var(--ui-accent)' }} />
+                  <span>{t.topbar.quizBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCodeViewerTarget(null);
+                    setCodeViewerOpen(true);
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-[var(--surface-hover)] text-[var(--text-primary)] text-left transition-colors"
+                >
+                  <Code2 className="w-3.5 h-3.5" style={{ color: 'var(--ui-accent)' }} />
+                  <span>{t.topbar.codeViewerBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     setExportModalOpen(true);
                     setToolsMenuOpen(false);
                   }}
@@ -1024,6 +1158,7 @@ export default function App() {
           t={t}
           onSelectDocument={setActiveDocumentId}
           onOpenImport={() => setIoModalOpen(true)}
+          onOpenConverter={() => setConverterModalOpen(true)}
           onCreateFolder={handleCreateFolder}
           onToggleFolder={handleToggleFolder}
           onRenameDocument={handleRenameDocument}
@@ -1081,6 +1216,14 @@ export default function App() {
               focusBlockId={focusBlockId}
               onConsumeFocusBlock={() => setFocusBlockId(null)}
               mozartShimmerBlockIds={mozartShimmerBlockIds}
+              onOpenQuizModal={(blockId) => {
+                setQuizTargetBlockId(blockId ?? null);
+                setQuizModalOpen(true);
+              }}
+              onOpenCodeViewer={(target) => {
+                setCodeViewerTarget(target);
+                setCodeViewerOpen(true);
+              }}
             />
           )
         ) : (
@@ -1162,6 +1305,47 @@ export default function App() {
         onRestoreFullDocument={handleRestoreFullSnapshot}
         onRestoreSingleBlock={handleRestoreSingleBlock}
         onDeleteSnapshot={handleDeleteSnapshot}
+      />
+
+      <FileConverterModal
+        isOpen={converterModalOpen}
+        onClose={() => setConverterModalOpen(false)}
+        activeDoc={activeDoc}
+        themeMode={themeMode}
+        lang={language}
+        t={t}
+        onOpenInStudio={(convertedDoc) => {
+          handleImportDocument(convertedDoc);
+        }}
+      />
+
+      <QuizStudioModal
+        isOpen={quizModalOpen}
+        onClose={() => {
+          setQuizModalOpen(false);
+          setQuizTargetBlockId(null);
+        }}
+        activeDoc={activeDoc}
+        targetBlockId={quizTargetBlockId}
+        aiConfig={aiConfig}
+        themeMode={themeMode}
+        lang={language}
+        t={t}
+        onSaveQuizToDocument={handleSaveQuizToDocument}
+      />
+
+      <CodeViewerModal
+        isOpen={codeViewerOpen}
+        onClose={() => {
+          setCodeViewerOpen(false);
+          setCodeViewerTarget(null);
+        }}
+        initialTarget={codeViewerTarget}
+        activeDoc={activeDoc}
+        aiConfig={aiConfig}
+        lang={language}
+        t={t}
+        onSaveCodeToDocument={handleSaveCodeToDocument}
       />
 
       {/* Mozart Active Edit Undo Banner */}

@@ -36,6 +36,12 @@ function summarizeBlock(block: PartitionBlock): string {
     }`;
   }
   if (block.type === 'divider') return '———';
+  if (block.type === 'quiz') {
+    return `${block.quizTitle || 'QCM'} (${block.quizQuestions?.length ?? 0} Q)`;
+  }
+  if (block.type === 'code') {
+    return `[${block.codeLanguage || 'code'}] ${block.codeFilename || ''}\n${(block.content ?? '').slice(0, 140)}`;
+  }
   return stripHtmlTags(block.content ?? '');
 }
 

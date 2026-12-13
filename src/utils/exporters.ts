@@ -192,6 +192,34 @@ export function documentToMarkdown(doc: PartitionDocument): string {
         lines.push('');
         break;
       }
+      case 'quiz': {
+        lines.push(`### ${block.quizTitle || 'QCM'}`);
+        lines.push('');
+        (block.quizQuestions ?? []).forEach((q, qIdx) => {
+          lines.push(`${qIdx + 1}. **${q.question}**`);
+          q.options.forEach((opt, oIdx) => {
+            const letter = String.fromCharCode(65 + oIdx);
+            const mark = oIdx === q.correctIndex ? ' ✅' : '';
+            lines.push(`   - ${letter}) ${opt}${mark}`);
+          });
+          if (q.explanation) {
+            lines.push(`   > ${q.explanation}`);
+          }
+          lines.push('');
+        });
+        break;
+      }
+      case 'code': {
+        const langTag = block.codeLanguage || '';
+        if (block.codeFilename) {
+          lines.push(`*${block.codeFilename}*`);
+        }
+        lines.push(`\`\`\`${langTag}`);
+        lines.push(block.content ?? '');
+        lines.push('```');
+        lines.push('');
+        break;
+      }
     }
   }
 
@@ -251,6 +279,22 @@ export function exportAsPlainText(doc: PartitionDocument): void {
       case 'columns':
         lines.push(`${block.leftTitle || 'Col 1'}: ${stripHtmlPlain(block.leftContent ?? '')}`);
         lines.push(`${block.rightTitle || 'Col 2'}: ${stripHtmlPlain(block.rightContent ?? '')}`);
+        lines.push('');
+        break;
+      case 'quiz':
+        lines.push(`[QCM: ${block.quizTitle || 'Quiz'}]`);
+        (block.quizQuestions ?? []).forEach((q, qIdx) => {
+          lines.push(`${qIdx + 1}. ${q.question}`);
+          q.options.forEach((opt, oIdx) => {
+            const letter = String.fromCharCode(65 + oIdx);
+            lines.push(`   ${letter}) ${opt}${oIdx === q.correctIndex ? ' *' : ''}`);
+          });
+        });
+        lines.push('');
+        break;
+      case 'code':
+        lines.push(`[CODE ${block.codeLanguage || 'text'}${block.codeFilename ? ` — ${block.codeFilename}` : ''}]`);
+        lines.push(block.content ?? '');
         lines.push('');
         break;
     }
@@ -338,6 +382,21 @@ export function exportAsLatex(doc: PartitionDocument): void {
         lines.push(`\\paragraph{${escapeLatex(block.rightTitle || 'Col 2')}} ${escapeLatex(stripHtmlPlain(block.rightContent ?? ''))}`);
         lines.push('');
         break;
+      case 'quiz':
+        lines.push(`\\subsection*{${escapeLatex(block.quizTitle || 'QCM')}}`);
+        lines.push('\\begin{enumerate}');
+        (block.quizQuestions ?? []).forEach((q) => {
+          lines.push(`  \\item ${escapeLatex(q.question)}`);
+        });
+        lines.push('\\end{enumerate}');
+        lines.push('');
+        break;
+      case 'code':
+        lines.push('\\begin{verbatim}');
+        lines.push(block.content ?? '');
+        lines.push('\\end{verbatim}');
+        lines.push('');
+        break;
     }
   }
 
@@ -379,7 +438,7 @@ export function exportTablesAsCsv(doc: PartitionDocument): boolean {
   return true;
 }
 
-export async function exportAsDocx(doc: PartitionDocument, mode: AppThemeMode): Promise<void> {
+export async function buildDocxBlob(doc: PartitionDocument, mode: AppThemeMode): Promise<Blob> {
   const accentHex = getDocumentAccentHex(doc.settings, mode).replace('#', '');
   const tableHeaderHex =
     doc.settings.customTableHeaderHex && isValidHex(doc.settings.customTableHeaderHex)
@@ -636,6 +695,74 @@ export async function exportAsDocx(doc: PartitionDocument, mode: AppThemeMode): 
         children.push(new Paragraph({ text: '', spacing: { after: 160 } }));
         break;
       }
+      case 'quiz': {
+        children.push(
+          new Paragraph({
+            text: block.quizTitle || 'QCM',
+            heading: HeadingLevel.HEADING_2,
+            spacing: { before: 200, after: 100 },
+          })
+        );
+        (block.quizQuestions ?? []).forEach((q, qIdx) => {
+          children.push(
+            new Paragraph({
+              children: [new TextRun({ text: `${qIdx + 1}. ${q.question}`, bold: true, size: baseFontSizeHalfPt })],
+              spacing: { before: 120, after: 60 },
+            })
+          );
+          q.options.forEach((opt, oIdx) => {
+            const letter = String.fromCharCode(65 + oIdx);
+            const isCorrect = oIdx === q.correctIndex;
+            children.push(
+              new Paragraph({
+                children: [
+                  new TextRun({
+                    text: `   ${isCorrect ? '✓ ' : '☐ '}${letter}) ${opt}`,
+                    bold: isCorrect,
+                    size: 20,
+                  }),
+                ],
+                spacing: { after: 40 },
+              })
+            );
+          });
+        });
+        break;
+      }
+      case 'code': {
+        if (block.codeFilename || block.codeLanguage) {
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: `${block.codeFilename || 'Code'} (${(block.codeLanguage || 'text').toUpperCase()})`,
+                  bold: true,
+                  color: accentHex,
+                  size: 18,
+                }),
+              ],
+              spacing: { before: 120, after: 60 },
+            })
+          );
+        }
+        (block.content ?? '').split('\n').forEach((codeLine) => {
+          children.push(
+            new Paragraph({
+              shading: { type: ShadingType.CLEAR, fill: 'F4F6F8' },
+              children: [
+                new TextRun({
+                  text: codeLine || ' ',
+                  font: 'Courier New',
+                  size: 18,
+                }),
+              ],
+              spacing: { after: 20 },
+            })
+          );
+        });
+        children.push(new Paragraph({ text: '', spacing: { after: 120 } }));
+        break;
+      }
     }
   }
 
@@ -657,7 +784,11 @@ export async function exportAsDocx(doc: PartitionDocument, mode: AppThemeMode): 
     ],
   });
 
-  const blob = await Packer.toBlob(docxFile);
+  return Packer.toBlob(docxFile);
+}
+
+export async function exportAsDocx(doc: PartitionDocument, mode: AppThemeMode): Promise<void> {
+  const blob = await buildDocxBlob(doc, mode);
   downloadBlob(`${slugifyFilename(doc.title)}.docx`, blob);
 }
 
@@ -690,7 +821,7 @@ export async function exportSheetAsImage(
   downloadBlob(`${slugifyFilename(doc.title)}.${ext}`, blob);
 }
 
-export function exportAsStandaloneHtml(doc: PartitionDocument, mode: AppThemeMode): void {
+export function buildStandaloneHtmlString(doc: PartitionDocument, mode: AppThemeMode): string {
   const isNight = mode === 'night';
   const bg = isNight ? '#04070D' : '#F5F2EB';
   const sheetBgCss = getDocumentSheetBackgroundCss(doc.settings, mode);
@@ -767,6 +898,25 @@ export function exportAsStandaloneHtml(doc: PartitionDocument, mode: AppThemeMod
           <div class="col-box"><div class="col-title">${escapeHtml(b.rightTitle ?? '')}</div><div>${escapeHtml(
             stripHtmlPlain(b.rightContent ?? '')
           ).replace(/\n/g, '<br/>')}</div></div>
+        </div>`;
+      }
+      case 'quiz': {
+        const qs = (b.quizQuestions ?? [])
+          .map(
+            (q, qIdx) => `<div style="margin-bottom:12px;">
+              <strong>${qIdx + 1}. ${escapeHtml(q.question)}</strong>
+              <ul style="margin:6px 0 0 18px;">${q.options
+                .map((opt, oIdx) => `<li>${String.fromCharCode(65 + oIdx)}) ${escapeHtml(opt)}${oIdx === q.correctIndex ? ' ✓' : ''}</li>`)
+                .join('')}</ul>
+            </div>`
+          )
+          .join('');
+        return `<div class="callout"><div class="callout-title">${escapeHtml(b.quizTitle || 'QCM')}</div>${qs}</div>`;
+      }
+      case 'code': {
+        return `<div class="callout" style="font-family:monospace;background:#0b111a;color:#e6edf5;border-color:#8FB996;">
+          <div class="callout-title">${escapeHtml(b.codeFilename || b.codeLanguage || 'Code')}</div>
+          <pre style="margin:0;white-space:pre-wrap;font-size:12.5px;">${escapeHtml(b.content ?? '')}</pre>
         </div>`;
       }
     }
@@ -847,5 +997,10 @@ export function exportAsStandaloneHtml(doc: PartitionDocument, mode: AppThemeMod
 </body>
 </html>`;
 
+  return html;
+}
+
+export function exportAsStandaloneHtml(doc: PartitionDocument, mode: AppThemeMode): void {
+  const html = buildStandaloneHtmlString(doc, mode);
   downloadFile(`${slugifyFilename(doc.title)}.html`, html, 'text/html;charset=utf-8');
 }
