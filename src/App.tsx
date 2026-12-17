@@ -13,6 +13,7 @@ import {
   Download,
   FileText,
   HelpCircle,
+  Layers,
   ListChecks,
   Menu,
   Moon,
@@ -21,6 +22,7 @@ import {
   PanelRightOpen,
   Plus,
   RotateCcw,
+  ScanText,
   Settings,
   SlidersHorizontal,
   Terminal,
@@ -31,13 +33,14 @@ import { CodeViewerModal, CodeViewerTarget } from './components/CodeViewerModal'
 import { ConductorView } from './components/ConductorView';
 import { DocumentEditor } from './components/DocumentEditor';
 import { ExportModal } from './components/ExportModal';
-import { FileConverterModal } from './components/FileConverterModal';
+import { FileConverterModal, FileConverterTab } from './components/FileConverterModal';
 import { ImportExportModal } from './components/ImportExportModal';
 import { LandingGate } from './components/LandingGate';
 import { LibrarySidebar } from './components/LibrarySidebar';
 import { MacTerminal, PartitionSDKInterface } from './components/MacTerminal';
 import { MozartDrawer } from './components/MozartDrawer';
 import { PartitionLogo } from './components/PartitionLogo';
+import { PdfImagesIcon } from './components/PdfImagesIcon';
 import { QuizStudioModal } from './components/QuizStudioModal';
 import { SettingsModal } from './components/SettingsModal';
 import { SnapshotsModal } from './components/SnapshotsModal';
@@ -244,6 +247,8 @@ export default function App() {
   const [settingsModalOpen, setSettingsModalOpen] = useState<boolean>(false);
   const [tutorialModalOpen, setTutorialModalOpen] = useState<boolean>(false);
   const [converterModalOpen, setConverterModalOpen] = useState<boolean>(false);
+  const [converterInitialTab, setConverterInitialTab] = useState<FileConverterTab>('merge');
+  const [preloadedOcrFile, setPreloadedOcrFile] = useState<File | null>(null);
   const [quizModalOpen, setQuizModalOpen] = useState<boolean>(false);
   const [quizTargetBlockId, setQuizTargetBlockId] = useState<string | null>(null);
   const [codeViewerOpen, setCodeViewerOpen] = useState<boolean>(false);
@@ -657,6 +662,21 @@ export default function App() {
     }
   };
 
+  const handleImportImageFile = (file: File) => {
+    setPreloadedOcrFile(file);
+    setConverterInitialTab('ocr');
+    setConverterModalOpen(true);
+  };
+
+  const handleInsertBlocksToActiveDoc = (blocks: PartitionBlock[]) => {
+    if (!activeDoc || blocks.length === 0) return;
+    updateActiveDocument((prev) => ({
+      ...prev,
+      updatedAt: new Date().toISOString(),
+      blocks: [...prev.blocks, ...blocks],
+    }));
+  };
+
   const handleSaveQuizToDocument = (
     payload: { title: string; difficulty: QuizDifficulty; questions: QuizQuestion[] },
     targetBlockId?: string | null
@@ -860,6 +880,11 @@ export default function App() {
             handleImportDocument(doc);
             setLandingOpen(false);
           }}
+          onImportImageFile={handleImportImageFile}
+          onOpenPdfImagesStudio={() => {
+            setConverterInitialTab('merge');
+            setConverterModalOpen(true);
+          }}
           onOpenTutorial={() => setTutorialModalOpen(true)}
         />
       ) : (
@@ -905,6 +930,19 @@ export default function App() {
           >
             <Plus className="w-3.5 h-3.5" />
             <span>{t.topbar.newDocument.replace(/^\+\s*/, '')}</span>
+          </button>
+
+          {/* Direct PDF & Images Studio Button */}
+          <button
+            type="button"
+            onClick={() => {
+              setConverterInitialTab('merge');
+              setConverterModalOpen(true);
+            }}
+            className="spring-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border border-[var(--ui-accent)]/40 bg-[var(--ui-accent-tint)] hover:border-[var(--ui-accent)] text-[var(--text-primary)] transition-colors whitespace-nowrap shrink-0"
+          >
+            <PdfImagesIcon className="w-3.5 h-3.5 text-[var(--ui-accent)]" />
+            <span>{t.topbar.pdfImagesBtn}</span>
           </button>
 
           {/* Quick Style / Theme Selector */}
@@ -1062,6 +1100,31 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => {
+                    setConverterInitialTab('merge');
+                    setConverterModalOpen(true);
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-[var(--surface-hover)] text-[var(--text-primary)] text-left transition-colors"
+                >
+                  <Layers className="w-3.5 h-3.5" style={{ color: 'var(--ui-accent)' }} />
+                  <span>{t.topbar.mergePdfBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConverterInitialTab('ocr');
+                    setConverterModalOpen(true);
+                    setToolsMenuOpen(false);
+                  }}
+                  className="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-[var(--surface-hover)] text-[var(--text-primary)] text-left transition-colors"
+                >
+                  <ScanText className="w-3.5 h-3.5" style={{ color: 'var(--ui-accent)' }} />
+                  <span>{t.topbar.ocrBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConverterInitialTab('convert');
                     setConverterModalOpen(true);
                     setToolsMenuOpen(false);
                   }}
@@ -1158,7 +1221,10 @@ export default function App() {
           t={t}
           onSelectDocument={setActiveDocumentId}
           onOpenImport={() => setIoModalOpen(true)}
-          onOpenConverter={() => setConverterModalOpen(true)}
+          onOpenConverter={() => {
+            setConverterInitialTab('convert');
+            setConverterModalOpen(true);
+          }}
           onCreateFolder={handleCreateFolder}
           onToggleFolder={handleToggleFolder}
           onRenameDocument={handleRenameDocument}
@@ -1231,6 +1297,7 @@ export default function App() {
             t={t}
             onNewDocument={() => setTemplateModalOpen(true)}
             onImportDocument={handleImportDocument}
+            onImportImageFile={handleImportImageFile}
           />
         )}
 
@@ -1267,6 +1334,7 @@ export default function App() {
         themeMode={themeMode}
         t={t}
         onImportDocument={handleImportDocument}
+        onImportImageFile={handleImportImageFile}
         onOpenFullExport={() => setExportModalOpen(true)}
       />
 
@@ -1307,17 +1375,6 @@ export default function App() {
         onDeleteSnapshot={handleDeleteSnapshot}
       />
 
-      <FileConverterModal
-        isOpen={converterModalOpen}
-        onClose={() => setConverterModalOpen(false)}
-        activeDoc={activeDoc}
-        themeMode={themeMode}
-        lang={language}
-        t={t}
-        onOpenInStudio={(convertedDoc) => {
-          handleImportDocument(convertedDoc);
-        }}
-      />
 
       <QuizStudioModal
         isOpen={quizModalOpen}
@@ -1421,6 +1478,23 @@ export default function App() {
         lang={language}
         t={t}
         onSaveConfig={setAiConfig}
+      />
+
+      <FileConverterModal
+        isOpen={converterModalOpen}
+        initialTab={converterInitialTab}
+        preloadedOcrFile={preloadedOcrFile}
+        onConsumePreloadedOcrFile={() => setPreloadedOcrFile(null)}
+        onClose={() => setConverterModalOpen(false)}
+        activeDoc={activeDoc}
+        themeMode={themeMode}
+        lang={language}
+        t={t}
+        onOpenInStudio={(convertedDoc) => {
+          handleImportDocument(convertedDoc);
+          setLandingOpen(false);
+        }}
+        onInsertBlocksToActiveDoc={handleInsertBlocksToActiveDoc}
       />
     </div>
   );

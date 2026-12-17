@@ -23,6 +23,9 @@ export interface TranslationSchema {
     settings: string;
     pageSettings: string;
     convertBtn: string;
+    mergePdfBtn: string;
+    pdfImagesBtn: string;
+    ocrBtn: string;
     quizBtn: string;
     codeViewerBtn: string;
   };
@@ -119,6 +122,7 @@ export interface TranslationSchema {
       columns: string;
       quiz: string;
       code: string;
+      image: string;
     };
     calloutVariants: {
       definition: string;
@@ -525,6 +529,7 @@ export interface TranslationSchema {
     tagline: string;
     enterBtn: string;
     importShortcut: string;
+    pdfImagesShortcut: string;
     importingShortcut: string;
     tutorialShortcut: string;
     maestroShortcut: string;
@@ -533,7 +538,12 @@ export interface TranslationSchema {
   };
   converterModal: {
     title: string;
+    studioTitle: string;
     subtitle: string;
+    tabConvert: string;
+    tabMergePdf: string;
+    tabOcr: string;
+    mergeSubtitle: string;
     useActiveDoc: string;
     dropPrompt: string;
     replaceFile: string;
@@ -550,6 +560,55 @@ export interface TranslationSchema {
     downloadBtn: string;
     downloaded: string;
     genericError: string;
+    mergeDropPrompt: string;
+    mergeAddMore: string;
+    mergeAddActiveDoc: string;
+    mergeClearAll: string;
+    mergeOrderHint: string;
+    mergePagesUnit: string;
+    mergeImageBadge: string;
+    mergeDocBadge: string;
+    mergeRangeLabel: string;
+    mergeRangePlaceholder: string;
+    mergeRangeAll: string;
+    mergeRangeSelected: string;
+    mergeRangeInvalid: string;
+    mergeMoveUp: string;
+    mergeMoveDown: string;
+    mergeRemove: string;
+    mergeInspecting: string;
+    mergeTotalFiles: string;
+    mergeTotalPages: string;
+    mergeMinHint: string;
+    mergeActionBtn: string;
+    mergingBtn: string;
+    mergeReadyTitle: string;
+    mergeOutputNameLabel: string;
+    mergeDefaultFilename: string;
+    mergeDownloadBtn: string;
+    mergeOpenStudioBtn: string;
+    mergeExtractingStudio: string;
+    ocrSubtitle: string;
+    ocrDropPrompt: string;
+    ocrSupportedHint: string;
+    ocrLangLabel: string;
+    ocrRunBtn: string;
+    ocrVisualPdfBtn: string;
+    ocrRunning: string;
+    ocrResultTitle: string;
+    ocrConfidence: string;
+    ocrDigitalUsed: string;
+    ocrOpenStructuredBtn: string;
+    ocrOpenIllustratedBtn: string;
+    ocrInsertToActiveTextBtn: string;
+    ocrInsertToActiveImageBtn: string;
+    ocrEmptyNotice: string;
+    imageReplaceBtn: string;
+    imageUploadBtn: string;
+    imageBlockOcrBtn: string;
+    imageBlockEmpty: string;
+    imageCaptionPlaceholder: string;
+    imageNotesPlaceholder: string;
   };
   quizModal: {
     title: string;
@@ -652,7 +711,10 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       snapshots: 'Instantanés',
       settings: 'Paramètres Maestro OS',
       pageSettings: 'Studio PAO',
-      convertBtn: '⇄ Convertir',
+      convertBtn: 'Convertir',
+      mergePdfBtn: 'Fusionner PDF & Images',
+      pdfImagesBtn: 'PDF & Images',
+      ocrBtn: 'Lire / OCR Image & PDF',
       quizBtn: 'Mode QCM Interactif',
       codeViewerBtn: 'Lecteur de code',
     },
@@ -660,13 +722,13 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       kicker: 'Orchestra · Maestro OS Spatial Suite',
       title: 'Composez ou importez votre Partition',
       subtitle:
-        'Feuille blanche, modèles structurés ou import direct de vos documents PDF, Word et Markdown.',
+        'Feuille blanche, modèles structurés ou import direct de vos documents PDF, Word, Markdown et Images.',
       newDocBtn: '+ Nouveau Document',
       newDocDesc: 'Feuille blanche ou choix de modèles Cornell, Exécutif, Réunion et Essai.',
       importBtn: 'Importer / Modifier un fichier',
-      importDesc: 'Zone de glisser-déposer pour éditer librement vos PDF, DOCX, Markdown et HTML.',
+      importDesc: 'Zone de glisser-déposer pour éditer librement vos PDF, DOCX, Markdown, HTML et Images.',
       dropHint: 'Glisser-déposer actif',
-      supportedFormats: 'PDF · DOCX · MD · TXT · HTML · .partition',
+      supportedFormats: 'PDF · DOCX · MD · TXT · HTML · JPG/PNG/WEBP/SVG · .partition',
       importing: 'Extraction et structuration...',
       importError: 'Impossible de lire ce fichier. Vérifiez qu’il n’est pas protégé ou corrompu.',
     },
@@ -868,6 +930,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         columns: '2 Colonnes / Cornell',
         quiz: 'QCM Interactif',
         code: 'Bloc de code',
+        image: 'Image / Illustration',
       },
       calloutVariants: {
         definition: 'Définition',
@@ -1309,6 +1372,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       tagline: 'Composez, structurez et sublimez vos documents dans un studio spatial sans limites.',
       enterBtn: 'Ouvrir le studio',
       importShortcut: 'Importer un fichier',
+      pdfImagesShortcut: 'Fusionner PDF & Images',
       importingShortcut: 'Importation...',
       tutorialShortcut: 'Découvrir le tutoriel',
       maestroShortcut: 'Maestro OS',
@@ -1316,24 +1380,78 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       importError: 'Impossible de lire ce fichier. Vérifiez qu’il n’est pas protégé ou corrompu.',
     },
     converterModal: {
-      title: 'Convertisseur Universel de Fichiers',
+      title: 'Studio PDF & Images Universel',
+      studioTitle: 'Studio PDF & Images Universel',
       subtitle: 'Conversion instantanée 100 % côté client avec préservation maximale des tableaux.',
+      tabConvert: 'Convertir (PDF ↔ Images / Word / MD)',
+      tabMergePdf: 'Fusionner PDF, Images & Docs',
+      tabOcr: 'Lire / OCR Image & PDF',
+      mergeSubtitle: 'Assemblez des PDF, documents (DOCX, MD, HTML, TXT, .partition) et images en un PDF unique 100 % côté client.',
       useActiveDoc: 'Document actif',
-      dropPrompt: 'Glissez-déposez un fichier ici ou cliquez pour parcourir',
+      dropPrompt: 'Glissez-déposez un fichier (PDF, Image, DOCX, MD...) ici ou cliquez pour parcourir',
       replaceFile: 'Remplacer le fichier',
       parsing: 'Analyse et détection du format...',
-      supportedInput: 'PDF · DOCX · MD · HTML · TXT · JSON · CSV · XML · YAML · RTF · .partition · Code (.js, .ts, .py, .sql, .css...)',
+      supportedInput: 'PDF · JPG · PNG · WEBP · GIF · BMP · SVG · DOCX · MD · HTML · TXT · JSON · CSV · XML · Code',
       detectedBadge: 'Détecté',
       blocksLabel: 'bloc(s)',
       tablesPreserved: 'tableau(x) préservé(s)',
       targetLabel: 'Format de sortie souhaité',
       beforeTitle: 'Aperçu Avant',
       afterTitle: 'Aperçu Après',
-      clientOnlyNote: 'Aucun fichier n’est envoyé sur un serveur tiers.',
+      clientOnlyNote: '100 % navigateur — aucun fichier envoyé sur un serveur tiers.',
       openInStudio: 'Ouvrir dans Partition Studio',
       downloadBtn: 'Télécharger le fichier converti',
-      downloaded: 'Fichier téléchargé ✓',
-      genericError: 'Impossible de convertir ce fichier.',
+      downloaded: 'Fichier téléchargé',
+      genericError: 'Impossible de traiter ce fichier.',
+      mergeDropPrompt: 'Glissez-déposez des PDF, documents (DOCX, MD, TXT, HTML, .partition) et/ou images ici',
+      mergeAddMore: '+ Ajouter fichiers',
+      mergeAddActiveDoc: '+ Document actif',
+      mergeClearAll: 'Tout vider',
+      mergeOrderHint: 'Glissez les lignes ou utilisez les flèches pour définir l’ordre exact d’assemblage.',
+      mergePagesUnit: 'page(s)',
+      mergeImageBadge: 'Image → Page A4',
+      mergeDocBadge: 'Doc → PDF A4',
+      mergeRangeLabel: 'Plages de pages',
+      mergeRangePlaceholder: 'Toutes (ex: 1-3, 5)',
+      mergeRangeAll: 'Toutes les pages',
+      mergeRangeSelected: 'sélectionnée(s)',
+      mergeRangeInvalid: 'Plage invalide',
+      mergeMoveUp: 'Monter',
+      mergeMoveDown: 'Descendre',
+      mergeRemove: 'Supprimer',
+      mergeInspecting: 'Lecture et pagination des fichiers...',
+      mergeTotalFiles: 'élément(s)',
+      mergeTotalPages: 'pages au total',
+      mergeMinHint: 'Ajoutez au moins 2 fichiers (ou indiquez une plage de pages sur un PDF).',
+      mergeActionBtn: 'Assembler le PDF unifié',
+      mergingBtn: 'Assemblage vectoriel en cours...',
+      mergeReadyTitle: 'PDF unifié prêt',
+      mergeOutputNameLabel: 'Nom du fichier final',
+      mergeDefaultFilename: 'Dossier_Complet_Fusionne',
+      mergeDownloadBtn: 'Télécharger le PDF unifié',
+      mergeOpenStudioBtn: 'Ouvrir dans Partition Studio',
+      mergeExtractingStudio: 'Extraction et structuration...',
+      ocrSubtitle: 'Importez n’importe quelle image ou PDF pour en extraire le texte éditable (OCR local) ou l’insérer en haute définition.',
+      ocrDropPrompt: 'Glissez-déposez une image (JPG, PNG, WEBP, GIF, BMP, SVG) ou un PDF ici',
+      ocrSupportedHint: 'JPG · JPEG · PNG · WEBP · GIF · BMP · SVG · PDF (100 % côté client)',
+      ocrLangLabel: 'Langue OCR',
+      ocrRunBtn: 'Extraire le texte (OCR)',
+      ocrVisualPdfBtn: 'OCR visuel (PDF scanné)',
+      ocrRunning: 'Reconnaissance OCR en cours...',
+      ocrResultTitle: 'Texte extrait (modifiable avant insertion)',
+      ocrConfidence: 'Confiance',
+      ocrDigitalUsed: 'Texte PDF natif extrait',
+      ocrOpenStructuredBtn: 'Ouvrir en texte structuré',
+      ocrOpenIllustratedBtn: 'Ouvrir en document illustré HD',
+      ocrInsertToActiveTextBtn: 'Insérer le texte dans le doc actif',
+      ocrInsertToActiveImageBtn: 'Insérer l’image HD dans le doc actif',
+      ocrEmptyNotice: 'Aucun texte lisible détecté dans cette image.',
+      imageReplaceBtn: 'Remplacer',
+      imageUploadBtn: 'Choisir une image',
+      imageBlockOcrBtn: 'OCR → Texte',
+      imageBlockEmpty: 'Glissez une image (JPG, PNG, WEBP, GIF, BMP, SVG) ou cliquez ici',
+      imageCaptionPlaceholder: 'Légende de l’image (optionnelle)...',
+      imageNotesPlaceholder: 'Annotation ou commentaire libre sous l’image...',
     },
     quizModal: {
       title: 'Quiz Studio & QCM Interactif',
@@ -1434,7 +1552,10 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       snapshots: 'Snapshots',
       settings: 'Maestro OS Settings',
       pageSettings: 'Layout Studio',
-      convertBtn: '⇄ Convert',
+      convertBtn: 'Convert',
+      mergePdfBtn: 'Merge PDF & Images',
+      pdfImagesBtn: 'PDF & Images',
+      ocrBtn: 'Read / OCR Image & PDF',
       quizBtn: 'Interactive Quiz Mode',
       codeViewerBtn: 'Code Reader',
     },
@@ -1442,13 +1563,13 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       kicker: 'Orchestra · Maestro OS Spatial Suite',
       title: 'Compose or import your Partition',
       subtitle:
-        'Start from a blank sheet, structured templates, or directly import PDF, Word, and Markdown files.',
+        'Start from a blank sheet, structured templates, or directly import PDF, Word, Markdown, and Image files.',
       newDocBtn: '+ New Document',
       newDocDesc: 'Blank sheet or Cornell, Executive, Meeting, and Essay templates.',
       importBtn: 'Import / Edit a file',
-      importDesc: 'Drag and drop PDF, DOCX, Markdown, HTML, or .partition files to edit blocks freely.',
+      importDesc: 'Drag and drop PDF, DOCX, Markdown, HTML, Images, or .partition files.',
       dropHint: 'Drop zone active',
-      supportedFormats: 'PDF · DOCX · MD · TXT · HTML · .partition',
+      supportedFormats: 'PDF · DOCX · MD · TXT · HTML · JPG/PNG/WEBP/SVG · .partition',
       importing: 'Extracting and structuring...',
       importError: 'Could not read this file. Please ensure it is not encrypted or corrupted.',
     },
@@ -1650,6 +1771,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         columns: '2 Columns / Cornell',
         quiz: 'Interactive Quiz',
         code: 'Code Block',
+        image: 'Image / Illustration',
       },
       calloutVariants: {
         definition: 'Definition',
@@ -2091,6 +2213,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       tagline: 'Compose, structure, and elevate your documents inside a boundless spatial studio.',
       enterBtn: 'Open Studio',
       importShortcut: 'Import a file',
+      pdfImagesShortcut: 'Merge PDF & Images',
       importingShortcut: 'Importing...',
       tutorialShortcut: 'Explore tutorial',
       maestroShortcut: 'Maestro OS',
@@ -2098,24 +2221,78 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       importError: 'Could not read this file. Please ensure it is not encrypted or corrupted.',
     },
     converterModal: {
-      title: 'Universal File Converter',
+      title: 'Universal PDF & Images Studio',
+      studioTitle: 'Universal PDF & Images Studio',
       subtitle: '100% client-side instant conversion with maximum table preservation.',
+      tabConvert: 'Convert (PDF ↔ Images / Word / MD)',
+      tabMergePdf: 'Merge PDF, Images & Docs',
+      tabOcr: 'Read / OCR Image & PDF',
+      mergeSubtitle: 'Assemble PDFs, documents (DOCX, MD, HTML, TXT, .partition), and images into one PDF 100% client-side.',
       useActiveDoc: 'Active document',
-      dropPrompt: 'Drag & drop any supported file here or click to browse',
+      dropPrompt: 'Drag & drop any file (PDF, Image, DOCX, MD...) here or click to browse',
       replaceFile: 'Replace file',
       parsing: 'Detecting format & parsing...',
-      supportedInput: 'PDF · DOCX · MD · HTML · TXT · JSON · CSV · XML · YAML · RTF · .partition · Code (.js, .ts, .py, .sql, .css...)',
+      supportedInput: 'PDF · JPG · PNG · WEBP · GIF · BMP · SVG · DOCX · MD · HTML · TXT · JSON · CSV · XML · Code',
       detectedBadge: 'Detected',
       blocksLabel: 'block(s)',
       tablesPreserved: 'table(s) preserved',
       targetLabel: 'Output Format',
       beforeTitle: 'Before Preview',
       afterTitle: 'After Preview',
-      clientOnlyNote: 'Zero server upload — processed locally in your browser.',
+      clientOnlyNote: '100% browser-side — zero server upload.',
       openInStudio: 'Open in Partition Studio',
       downloadBtn: 'Download converted file',
-      downloaded: 'Downloaded ✓',
-      genericError: 'Could not convert this file.',
+      downloaded: 'Downloaded',
+      genericError: 'Could not process this file.',
+      mergeDropPrompt: 'Drag & drop PDFs, documents (DOCX, MD, TXT, HTML, .partition) and/or images here',
+      mergeAddMore: '+ Add files',
+      mergeAddActiveDoc: '+ Active doc',
+      mergeClearAll: 'Clear all',
+      mergeOrderHint: 'Drag rows or use arrows to set the exact assembly order.',
+      mergePagesUnit: 'page(s)',
+      mergeImageBadge: 'Image → A4 Page',
+      mergeDocBadge: 'Doc → A4 PDF',
+      mergeRangeLabel: 'Page range',
+      mergeRangePlaceholder: 'All (e.g. 1-3, 5)',
+      mergeRangeAll: 'All pages',
+      mergeRangeSelected: 'selected',
+      mergeRangeInvalid: 'Invalid range',
+      mergeMoveUp: 'Move up',
+      mergeMoveDown: 'Move down',
+      mergeRemove: 'Remove',
+      mergeInspecting: 'Reading and paginating files...',
+      mergeTotalFiles: 'item(s)',
+      mergeTotalPages: 'total pages',
+      mergeMinHint: 'Add at least 2 items (or specify a page range on a PDF).',
+      mergeActionBtn: 'Merge Unified PDF',
+      mergingBtn: 'Merging PDF & images...',
+      mergeReadyTitle: 'Unified PDF Ready',
+      mergeOutputNameLabel: 'Final filename',
+      mergeDefaultFilename: 'Merged_Document',
+      mergeDownloadBtn: 'Download Unified PDF',
+      mergeOpenStudioBtn: 'Open in Partition Studio',
+      mergeExtractingStudio: 'Extracting & structuring...',
+      ocrSubtitle: 'Import any image or PDF to extract editable text via local OCR or insert it in high definition.',
+      ocrDropPrompt: 'Drag & drop any image (JPG, PNG, WEBP, GIF, BMP, SVG) or PDF here',
+      ocrSupportedHint: 'JPG · JPEG · PNG · WEBP · GIF · BMP · SVG · PDF (100% client-side)',
+      ocrLangLabel: 'OCR Language',
+      ocrRunBtn: 'Extract Text (OCR)',
+      ocrVisualPdfBtn: 'Visual OCR (scanned PDF)',
+      ocrRunning: 'Running local OCR...',
+      ocrResultTitle: 'Extracted text (editable before inserting)',
+      ocrConfidence: 'Confidence',
+      ocrDigitalUsed: 'Native PDF text extracted',
+      ocrOpenStructuredBtn: 'Open as Structured Document',
+      ocrOpenIllustratedBtn: 'Open as HD Illustrated Document',
+      ocrInsertToActiveTextBtn: 'Insert Text into Active Doc',
+      ocrInsertToActiveImageBtn: 'Insert HD Image into Active Doc',
+      ocrEmptyNotice: 'No readable text detected in this image.',
+      imageReplaceBtn: 'Replace',
+      imageUploadBtn: 'Choose image',
+      imageBlockOcrBtn: 'OCR → Text',
+      imageBlockEmpty: 'Drag an image (JPG, PNG, WEBP, GIF, BMP, SVG) or click here',
+      imageCaptionPlaceholder: 'Image caption (optional)...',
+      imageNotesPlaceholder: 'Annotation or note below image...',
     },
     quizModal: {
       title: 'Quiz Studio & Interactive QCM',
@@ -2216,7 +2393,10 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       snapshots: '历史快照',
       settings: 'Maestro OS 设置',
       pageSettings: '排版工作室',
-      convertBtn: '⇄ 格式转换',
+      convertBtn: '格式转换',
+      mergePdfBtn: '合并 PDF 与图片',
+      pdfImagesBtn: 'PDF 与图片',
+      ocrBtn: 'OCR 图文识别',
       quizBtn: '互动测验 QCM',
       codeViewerBtn: '代码阅读器',
     },
@@ -2224,13 +2404,13 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       kicker: 'Orchestra · Maestro OS 空间套件',
       title: '创作或导入您的 Partition',
       subtitle:
-        '从空白页面或预设排版模板出发，也可直接导入 PDF、Word 和 Markdown 文档自由编辑。',
+        '从空白页面或预设排版模板出发，也可直接导入 PDF、Word、Markdown 和各类图片。',
       newDocBtn: '+ 新建文档',
       newDocDesc: '空白页面，或选择康奈尔笔记、高管汇报、会议纪要、随笔模板。',
       importBtn: '导入 / 编辑文件',
-      importDesc: '拖拽 PDF、DOCX、Markdown、HTML 或 .partition 文件至此，即时转换为可编辑区块。',
+      importDesc: '拖拽 PDF、DOCX、Markdown、HTML、图片或 .partition 文件至此。',
       dropHint: '支持拖拽导入',
-      supportedFormats: 'PDF · DOCX · MD · TXT · HTML · .partition',
+      supportedFormats: 'PDF · DOCX · MD · TXT · HTML · JPG/PNG/WEBP/SVG · .partition',
       importing: '正在解析并结构化...',
       importError: '无法读取该文件，请确认文件未加密或损坏。',
     },
@@ -2432,6 +2612,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         columns: '双栏 / 康奈尔',
         quiz: '互动测验 QCM',
         code: '代码块',
+        image: '图片 / 插图',
       },
       calloutVariants: {
         definition: '定义',
@@ -2873,6 +3054,7 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       tagline: '在无垠的空间排版工作室中创作、构建并雕琢您的每一份文档。',
       enterBtn: '进入工作室',
       importShortcut: '导入文件',
+      pdfImagesShortcut: '合并 PDF 与图片',
       importingShortcut: '正在导入...',
       tutorialShortcut: '查看教程',
       maestroShortcut: 'Maestro OS',
@@ -2880,24 +3062,78 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       importError: '无法读取该文件，请确认文件未加密或损坏。',
     },
     converterModal: {
-      title: '万能文件格式转换器',
+      title: '全能 PDF 与图片工作室',
+      studioTitle: '全能 PDF 与图片工作室',
       subtitle: '100% 浏览器本地实时转换，最大限度保留表格结构。',
+      tabConvert: '转换 (PDF ↔ 图片 / Word / MD)',
+      tabMergePdf: '合并 PDF、图片与文档',
+      tabOcr: '读取 / OCR 图文识别',
+      mergeSubtitle: '100% 浏览器本地将 PDF、文档（DOCX、MD、HTML、TXT、.partition）与图片合并为单个 PDF。',
       useActiveDoc: '使用当前文档',
-      dropPrompt: '将任意支持的文件拖拽至此或点击选择',
+      dropPrompt: '将任意支持的文件（PDF、图片、DOCX、MD...）拖拽至此或点击选择',
       replaceFile: '更换文件',
       parsing: '正在识别格式并解析...',
-      supportedInput: 'PDF · DOCX · MD · HTML · TXT · JSON · CSV · XML · YAML · RTF · .partition · 代码 (.js, .ts, .py, .sql...)',
+      supportedInput: 'PDF · JPG · PNG · WEBP · GIF · BMP · SVG · DOCX · MD · HTML · TXT · JSON · CSV · XML · 代码',
       detectedBadge: '识别格式',
       blocksLabel: '个区块',
       tablesPreserved: '个表格已保留',
       targetLabel: '选择目标导出格式',
       beforeTitle: '转换前预览',
       afterTitle: '转换后预览',
-      clientOnlyNote: '纯本地运行，绝不上传文件至任何服务器。',
+      clientOnlyNote: '100% 浏览器本地运行，绝不上传至任何服务器。',
       openInStudio: '在 Partition Studio 中打开',
       downloadBtn: '下载转换后的文件',
-      downloaded: '下载完成 ✓',
-      genericError: '无法转换该文件。',
+      downloaded: '下载完成',
+      genericError: '无法处理该文件。',
+      mergeDropPrompt: '将多个 PDF、文档（DOCX、MD、TXT、HTML、.partition）和/或图片拖拽至此',
+      mergeAddMore: '+ 继续添加文件',
+      mergeAddActiveDoc: '+ 添加当前文档',
+      mergeClearAll: '清空列表',
+      mergeOrderHint: '拖拽文件行或使用上下箭头精确调整最终合并顺序。',
+      mergePagesUnit: '页',
+      mergeImageBadge: '图片 → A4 页面',
+      mergeDocBadge: '文档 → A4 PDF',
+      mergeRangeLabel: '页码范围',
+      mergeRangePlaceholder: '全部（例如：1-3, 5）',
+      mergeRangeAll: '全部页面',
+      mergeRangeSelected: '已选',
+      mergeRangeInvalid: '页码无效',
+      mergeMoveUp: '上移',
+      mergeMoveDown: '下移',
+      mergeRemove: '移除',
+      mergeInspecting: '正在读取与分页...',
+      mergeTotalFiles: '个文件',
+      mergeTotalPages: '页合计',
+      mergeMinHint: '请至少添加 2 个文件（或为 PDF 指定页码范围）。',
+      mergeActionBtn: '开始合并 PDF',
+      mergingBtn: '正在合并 PDF 与图片...',
+      mergeReadyTitle: '合并后的 PDF 已就绪',
+      mergeOutputNameLabel: '最终文件名',
+      mergeDefaultFilename: '合并完整文档',
+      mergeDownloadBtn: '下载合并后的 PDF',
+      mergeOpenStudioBtn: '在 Partition Studio 中打开',
+      mergeExtractingStudio: '正在提取并结构化...',
+      ocrSubtitle: '导入任意图片或 PDF，通过本地 OCR 提取可编辑文本，或以高清插图形式插入文档。',
+      ocrDropPrompt: '将任意图片 (JPG/PNG/WEBP/GIF/BMP/SVG) 或 PDF 拖拽至此',
+      ocrSupportedHint: 'JPG · JPEG · PNG · WEBP · GIF · BMP · SVG · PDF（100% 纯本地运行）',
+      ocrLangLabel: 'OCR 识别语言',
+      ocrRunBtn: '开始 OCR 提取文字',
+      ocrVisualPdfBtn: '强制视觉 OCR（扫描件）',
+      ocrRunning: '正在本地识别文字...',
+      ocrResultTitle: '提取的文本（插入前可自由编辑）',
+      ocrConfidence: '识别置信度',
+      ocrDigitalUsed: '已提取原生 PDF 文本',
+      ocrOpenStructuredBtn: '以结构化文本打开',
+      ocrOpenIllustratedBtn: '以高清图文文档打开',
+      ocrInsertToActiveTextBtn: '将文本插入当前文档',
+      ocrInsertToActiveImageBtn: '将高清图片插入当前文档',
+      ocrEmptyNotice: '未在该图片中识别到可读文本。',
+      imageReplaceBtn: '更换图片',
+      imageUploadBtn: '选择图片',
+      imageBlockOcrBtn: 'OCR → 转文本',
+      imageBlockEmpty: '拖拽图片 (JPG/PNG/WEBP/GIF/BMP/SVG) 至此或点击上传',
+      imageCaptionPlaceholder: '图片说明（可选）...',
+      imageNotesPlaceholder: '图片下方批注或补充说明...',
     },
     quizModal: {
       title: 'Quiz Studio 互动测验与 QCM',

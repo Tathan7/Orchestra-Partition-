@@ -4,12 +4,14 @@ import { useMagneticGlass } from '../hooks/useMagneticGlass';
 import { TranslationSchema } from '../i18n/translations';
 import { PartitionDocument } from '../types/partition';
 import { importAnyFileToDocument } from '../utils/documentImporter';
+import { ALL_STUDIO_IMPORT_ACCEPT, isImageFile } from '../utils/imageProcessor';
 import { PartitionLogo } from './PartitionLogo';
 
 interface WelcomeScreenProps {
   t: TranslationSchema;
   onNewDocument: () => void;
   onImportDocument: (doc: PartitionDocument) => void;
+  onImportImageFile?: (file: File) => void;
 }
 
 interface GlowCardProps {
@@ -51,6 +53,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   t,
   onNewDocument,
   onImportDocument,
+  onImportImageFile,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -58,6 +61,10 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const processFile = async (file: File) => {
+    if (isImageFile(file) && onImportImageFile) {
+      onImportImageFile(file);
+      return;
+    }
     setErrorMsg(null);
     setImporting(true);
     try {
@@ -130,7 +137,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         <input
           ref={fileInputRef}
           type="file"
-          accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm,.partition,.json,.csv,.tsv,.xml,.yaml,.yml,.rtf,.js,.jsx,.ts,.tsx,.py,.sql,.css,.java,.cpp,.c,.h,.rs,.go,.sh"
+          accept={ALL_STUDIO_IMPORT_ACCEPT}
           onChange={handleFileChange}
           className="hidden"
         />
@@ -191,7 +198,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
             <div className="space-y-1.5">
               <div className="text-base font-semibold text-[var(--text-primary)]">
-                {importing ? t.welcome.importing : `📂 ${t.welcome.importBtn}`}
+                {importing ? t.welcome.importing : t.welcome.importBtn}
               </div>
               <p className="text-xs text-[var(--text-muted)] leading-relaxed">
                 {t.welcome.importDesc}

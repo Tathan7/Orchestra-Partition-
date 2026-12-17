@@ -38,7 +38,8 @@ export type BlockType =
   | 'divider'
   | 'columns'
   | 'quiz'
-  | 'code';
+  | 'code'
+  | 'image';
 
 export type CalloutVariant = 'definition' | 'tip' | 'alert' | 'formula';
 
@@ -84,6 +85,11 @@ export interface PartitionBlock {
   quizQuestions?: QuizQuestion[];
   codeLanguage?: string;
   codeFilename?: string;
+  imageDataUrl?: string;
+  imageAlt?: string;
+  imageCaption?: string;
+  imageWidthPct?: number;
+  imageNotes?: string;
 }
 
 export interface DocumentSettings {

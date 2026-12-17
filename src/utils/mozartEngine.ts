@@ -97,6 +97,8 @@ export function countDocumentWords(doc: PartitionDocument): number {
       });
     } else if (b.type === 'code') {
       chunks.push(b.content || '');
+    } else if (b.type === 'image') {
+      chunks.push(b.imageCaption || '', b.imageNotes || '');
     }
   }
   const joined = chunks.join(' ').trim();

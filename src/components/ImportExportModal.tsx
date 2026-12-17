@@ -8,6 +8,7 @@ import {
   exportAsStandaloneHtml,
   importAnyFileToDocument,
 } from '../utils/exporters';
+import { ALL_STUDIO_IMPORT_ACCEPT, isImageFile } from '../utils/imageProcessor';
 
 interface ImportExportModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ interface ImportExportModalProps {
   themeMode: AppThemeMode;
   t: TranslationSchema;
   onImportDocument: (doc: PartitionDocument) => void;
+  onImportImageFile?: (file: File) => void;
   onOpenFullExport?: () => void;
 }
 
@@ -26,6 +28,7 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
   themeMode,
   t,
   onImportDocument,
+  onImportImageFile,
   onOpenFullExport,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -36,6 +39,11 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
   if (!isOpen) return null;
 
   const processFile = async (file: File) => {
+    if (isImageFile(file) && onImportImageFile) {
+      onClose();
+      onImportImageFile(file);
+      return;
+    }
     setStatusMsg(null);
     setImporting(true);
     try {
@@ -114,7 +122,7 @@ export const ImportExportModal: React.FC<ImportExportModalProps> = ({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm,.partition,.json,.csv,.tsv,.xml,.yaml,.yml,.rtf,.js,.jsx,.ts,.tsx,.py,.sql,.css,.java,.cpp,.c,.h,.rs,.go,.sh"
+              accept={ALL_STUDIO_IMPORT_ACCEPT}
               onChange={handleFileChange}
               className="hidden"
             />

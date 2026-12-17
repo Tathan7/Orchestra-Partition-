@@ -77,6 +77,9 @@ function getBlockSnippet(block: PartitionBlock, t: TranslationSchema): string {
   if (block.type === 'code') {
     return `${block.codeFilename || block.codeLanguage || 'Code'} · ${(block.content ?? '').split('\n').length}L`;
   }
+  if (block.type === 'image') {
+    return block.imageCaption || block.imageAlt || t.editor.blockTypes.image;
+  }
   return stripHtmlTags(block.content || '').slice(0, 78) || '…';
 }
 

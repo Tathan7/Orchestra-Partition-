@@ -3,7 +3,9 @@ import { ArrowRight, ArrowUpRight, FolderOpen, HelpCircle, Loader2 } from 'lucid
 import { TranslationSchema } from '../i18n/translations';
 import { AppThemeMode, Language, PartitionDocument } from '../types/partition';
 import { importAnyFileToDocument } from '../utils/documentImporter';
+import { ALL_STUDIO_IMPORT_ACCEPT, isImageFile } from '../utils/imageProcessor';
 import { PartitionLogo } from './PartitionLogo';
+import { PdfImagesIcon } from './PdfImagesIcon';
 
 interface LandingGateProps {
   t: TranslationSchema;
@@ -15,6 +17,8 @@ interface LandingGateProps {
   onChangeLanguage: (lang: Language) => void;
   onEnterStudio: () => void;
   onImportDocument: (doc: PartitionDocument) => void;
+  onImportImageFile?: (file: File) => void;
+  onOpenPdfImagesStudio: () => void;
   onOpenTutorial: () => void;
 }
 
@@ -28,6 +32,8 @@ export const LandingGate: React.FC<LandingGateProps> = ({
   onChangeLanguage,
   onEnterStudio,
   onImportDocument,
+  onImportImageFile,
+  onOpenPdfImagesStudio,
   onOpenTutorial,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -65,6 +71,10 @@ export const LandingGate: React.FC<LandingGateProps> = ({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (isImageFile(file) && onImportImageFile) {
+      onImportImageFile(file);
+      return;
+    }
     setErrorMsg(null);
     setImporting(true);
     try {
@@ -171,12 +181,12 @@ export const LandingGate: React.FC<LandingGateProps> = ({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.docx,.md,.markdown,.txt,.html,.htm,.partition,.json"
+            accept={ALL_STUDIO_IMPORT_ACCEPT}
             onChange={(e) => void handleFileChange(e)}
             className="hidden"
           />
 
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs text-[var(--text-muted)]">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2.5 text-xs text-[var(--text-muted)]">
             <button
               type="button"
               disabled={importing || exiting}
@@ -189,10 +199,18 @@ export const LandingGate: React.FC<LandingGateProps> = ({
                 <FolderOpen className="w-3.5 h-3.5 text-[var(--ui-accent)]" />
               )}
               <span>
-                {importing
-                  ? t.landing.importingShortcut
-                  : `📂 ${t.landing.importShortcut}`}
+                {importing ? t.landing.importingShortcut : t.landing.importShortcut}
               </span>
+            </button>
+
+            <button
+              type="button"
+              disabled={exiting}
+              onClick={onOpenPdfImagesStudio}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--ui-accent)]/35 bg-[var(--ui-accent-tint)]/75 hover:border-[var(--ui-accent)] hover:bg-[var(--ui-accent-tint)] text-[var(--text-primary)] font-medium transition-all whitespace-nowrap disabled:opacity-50"
+            >
+              <PdfImagesIcon className="w-3.5 h-3.5 text-[var(--ui-accent)]" />
+              <span>{t.landing.pdfImagesShortcut}</span>
             </button>
 
             <span aria-hidden="true" className="text-[var(--border-hairline)] hidden sm:inline">

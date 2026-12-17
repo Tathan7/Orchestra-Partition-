@@ -12,20 +12,24 @@ import {
   Edit3,
   Eye,
   Heading as HeadingIcon,
+  Image as ImageIcon,
   Lightbulb,
   List,
   ListChecks,
   ListOrdered,
+  Loader2,
   Maximize2,
   Minus,
   Pilcrow,
   Play,
   Plus,
   Quote as QuoteIcon,
+  ScanText,
   Sigma,
   Sparkles,
   Table as TableIcon,
   Trash2,
+  Upload,
   WrapText,
 } from 'lucide-react';
 import { uid } from '../data/templates';
@@ -58,6 +62,13 @@ import {
   convertTextToBlock,
   transformSelectionCase,
 } from '../utils/mozartEngine';
+import {
+  buildStructuredBlocksFromOcrText,
+  fileToProcessedImage,
+  getDefaultOcrLang,
+  IMAGE_ONLY_ACCEPT,
+  runLocalOcrOnImageSource,
+} from '../utils/imageProcessor';
 import {
   FONT_FAMILY_CSS,
   getDocumentAccentHex,
@@ -178,6 +189,8 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
   const [editingCodeBlockIds, setEditingCodeBlockIds] = useState<Record<string, boolean>>({});
   const [wrappedCodeBlockIds, setWrappedCodeBlockIds] = useState<Record<string, boolean>>({});
   const [copiedCodeBlockId, setCopiedCodeBlockId] = useState<string | null>(null);
+  const [ocrBusyImageBlockId, setOcrBusyImageBlockId] = useState<string | null>(null);
+  const [ocrProgressImageBlock, setOcrProgressImageBlock] = useState<number>(0);
 
   // Per-document independent PAO Studio tokens
   const accentHex = getDocumentAccentHex(doc.settings, themeMode);
@@ -243,6 +256,8 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
         (b.quizQuestions ?? []).forEach((q) => textChunks.push(q.question, ...q.options));
       } else if (b.type === 'code') {
         textChunks.push(b.content || '');
+      } else if (b.type === 'image') {
+        textChunks.push(b.imageCaption || '', b.imageNotes || '');
       }
     });
 
@@ -380,6 +395,16 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
           codeFilename: 'snippet.ts',
           content: `// ${lang === 'fr' ? 'Bloc de code Partition' : lang === 'zh' ? 'Partition 代码块' : 'Partition Code Block'}\nfunction solve(items: number[]): number {\n  return items.reduce((sum, n) => sum + n, 0);\n}`,
         };
+      case 'image':
+        return {
+          id: uid('blk'),
+          type: 'image',
+          imageDataUrl: '',
+          imageAlt: '',
+          imageCaption: '',
+          imageWidthPct: 85,
+          imageNotes: '',
+        };
     }
   };
 
@@ -480,6 +505,7 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
     { type: 'columns', label: t.editor.blockTypes.columns, icon: <Columns2 className="w-4 h-4" /> },
     { type: 'quiz', label: t.editor.blockTypes.quiz, icon: <ListChecks className="w-4 h-4" /> },
     { type: 'code', label: t.editor.blockTypes.code, icon: <Code2 className="w-4 h-4" /> },
+    { type: 'image', label: t.editor.blockTypes.image, icon: <ImageIcon className="w-4 h-4" /> },
     { type: 'divider', label: t.editor.blockTypes.divider, icon: <Minus className="w-4 h-4" /> },
   ];
 
@@ -2048,6 +2074,206 @@ export const DocumentEditor: React.FC<DocumentEditorProps> = ({
                         </div>
                       )}
                     </div>
+                  );
+                })()}
+
+                {block.type === 'image' && (() => {
+                  const widthPct = Math.max(25, Math.min(100, block.imageWidthPct ?? 85));
+                  const isOcrBusy = ocrBusyImageBlockId === block.id;
+
+                  const handleSelectBlockImage = async (file: File) => {
+                    try {
+                      const processed = await fileToProcessedImage(file, 1600);
+                      updateBlock(block.id, {
+                        imageDataUrl: processed.dataUrl,
+                        imageAlt: file.name,
+                        imageCaption:
+                          block.imageCaption || file.name.replace(/\.[^.]+$/, ''),
+                      });
+                    } catch {
+                      // Ignore malformed image silently
+                    }
+                  };
+
+                  const handleExtractOcrBelow = async () => {
+                    if (!block.imageDataUrl || isOcrBusy) return;
+                    setOcrBusyImageBlockId(block.id);
+                    setOcrProgressImageBlock(5);
+                    try {
+                      const res = await runLocalOcrOnImageSource(
+                        block.imageDataUrl,
+                        getDefaultOcrLang(lang),
+                        (pct) => setOcrProgressImageBlock(pct)
+                      );
+                      const extractedBlocks = buildStructuredBlocksFromOcrText(res.text);
+                      onChangeDocument((prev) => {
+                        const curIdx = prev.blocks.findIndex((b) => b.id === block.id);
+                        if (curIdx === -1) return prev;
+                        const next = [...prev.blocks];
+                        next.splice(curIdx + 1, 0, ...extractedBlocks);
+                        return { ...prev, updatedAt: new Date().toISOString(), blocks: next };
+                      });
+                    } finally {
+                      setOcrBusyImageBlockId(null);
+                      setOcrProgressImageBlock(0);
+                    }
+                  };
+
+                  return (
+                    <figure
+                      className="print-avoid-break rounded-xl p-3 space-y-2.5"
+                      style={{
+                        border: `1px solid ${docTokens.hairline}`,
+                        backgroundColor: docTokens.panelBg,
+                      }}
+                    >
+                      {/* Controls Bar */}
+                      <div className="no-print flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <ImageIcon className="w-3.5 h-3.5" style={{ color: accentHex }} />
+                          <span className="font-medium text-[var(--doc-text-muted)]">
+                            {t.editor.blockTypes.image}
+                          </span>
+                          {block.imageDataUrl && (
+                            <>
+                              <span className="text-[var(--doc-text-subtle)]">·</span>
+                              {[35, 60, 85, 100].map((pct) => (
+                                <button
+                                  key={pct}
+                                  type="button"
+                                  onClick={() => updateBlock(block.id, { imageWidthPct: pct })}
+                                  className={`px-1.5 py-0.5 rounded border text-[10px] tabular-nums transition-colors ${
+                                    Math.abs(widthPct - pct) <= 4
+                                      ? 'font-semibold text-[var(--doc-text-primary)]'
+                                      : 'text-[var(--doc-text-muted)]'
+                                  }`}
+                                  style={{
+                                    borderColor:
+                                      Math.abs(widthPct - pct) <= 4 ? accentHex : docTokens.hairline,
+                                    backgroundColor:
+                                      Math.abs(widthPct - pct) <= 4 ? accentTint : 'transparent',
+                                  }}
+                                >
+                                  {pct}%
+                                </button>
+                              ))}
+                              <input
+                                type="range"
+                                min={25}
+                                max={100}
+                                value={widthPct}
+                                onChange={(e) =>
+                                  updateBlock(block.id, { imageWidthPct: Number(e.target.value) })
+                                }
+                                className="w-20 accent-[#8FB996] cursor-pointer"
+                              />
+                            </>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          <label
+                            className="cursor-pointer px-2 py-1 rounded border text-[11px] text-[var(--doc-text-muted)] hover:text-[var(--doc-text-primary)] transition-colors flex items-center gap-1"
+                            style={{ borderColor: docTokens.hairline }}
+                          >
+                            <Upload className="w-3 h-3" style={{ color: accentHex }} />
+                            <span>
+                              {block.imageDataUrl
+                                ? t.converterModal.imageReplaceBtn
+                                : t.converterModal.imageUploadBtn}
+                            </span>
+                            <input
+                              type="file"
+                              accept={IMAGE_ONLY_ACCEPT}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) void handleSelectBlockImage(file);
+                                e.target.value = '';
+                              }}
+                              className="hidden"
+                            />
+                          </label>
+
+                          {block.imageDataUrl && (
+                            <button
+                              type="button"
+                              disabled={isOcrBusy}
+                              onClick={() => void handleExtractOcrBelow()}
+                              className="px-2 py-1 rounded border text-[11px] font-medium transition-colors flex items-center gap-1 disabled:opacity-50"
+                              style={{
+                                borderColor: hexToRgba(accentHex, 0.45),
+                                backgroundColor: accentTint,
+                                color: accentHex,
+                              }}
+                            >
+                              {isOcrBusy ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : (
+                                <ScanText className="w-3 h-3" />
+                              )}
+                              <span>
+                                {isOcrBusy
+                                  ? `${ocrProgressImageBlock}%`
+                                  : t.converterModal.imageBlockOcrBtn}
+                              </span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Image Frame or Empty Upload Target */}
+                      {block.imageDataUrl ? (
+                        <div className="flex justify-center">
+                          <img
+                            src={block.imageDataUrl}
+                            alt={block.imageAlt || block.imageCaption || 'Image'}
+                            style={{ width: `${widthPct}%` }}
+                            className="max-w-full h-auto rounded-lg object-contain shadow-sm"
+                          />
+                        </div>
+                      ) : (
+                        <label
+                          className="no-print py-8 px-4 rounded-lg border border-dashed flex flex-col items-center justify-center gap-2 cursor-pointer text-xs text-[var(--doc-text-muted)] hover:text-[var(--doc-text-primary)] transition-colors"
+                          style={{ borderColor: docTokens.hairline }}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            const file = e.dataTransfer.files?.[0];
+                            if (file) void handleSelectBlockImage(file);
+                          }}
+                        >
+                          <Upload className="w-5 h-5" style={{ color: accentHex }} />
+                          <span>{t.converterModal.imageBlockEmpty}</span>
+                          <input
+                            type="file"
+                            accept={IMAGE_ONLY_ACCEPT}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) void handleSelectBlockImage(file);
+                              e.target.value = '';
+                            }}
+                            className="hidden"
+                          />
+                        </label>
+                      )}
+
+                      {/* Editable Caption & Annotation Notes */}
+                      <div className="space-y-1 pt-1">
+                        <input
+                          type="text"
+                          value={block.imageCaption ?? ''}
+                          onChange={(e) => updateBlock(block.id, { imageCaption: e.target.value })}
+                          placeholder={t.converterModal.imageCaptionPlaceholder}
+                          className="w-full text-center bg-transparent outline-none text-xs italic text-[var(--doc-text-muted)] placeholder:text-[var(--doc-text-subtle)]"
+                        />
+                        <AutoGrowTextarea
+                          value={block.imageNotes ?? ''}
+                          onChange={(val) => updateBlock(block.id, { imageNotes: val })}
+                          placeholder={t.converterModal.imageNotesPlaceholder}
+                          className="text-xs text-[var(--doc-text-primary)] leading-relaxed pt-1"
+                        />
+                      </div>
+                    </figure>
                   );
                 })()}
               </div>

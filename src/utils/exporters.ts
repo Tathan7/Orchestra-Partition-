@@ -4,6 +4,7 @@ import {
   BorderStyle,
   Document as DocxDocument,
   HeadingLevel,
+  ImageRun,
   Packer,
   Paragraph,
   ShadingType,
@@ -220,6 +221,22 @@ export function documentToMarkdown(doc: PartitionDocument): string {
         lines.push('');
         break;
       }
+      case 'image': {
+        const alt = block.imageCaption || block.imageAlt || 'Image';
+        if (block.imageDataUrl) {
+          lines.push(`![${alt}](${block.imageDataUrl})`);
+        } else {
+          lines.push(`*[Image: ${alt}]*`);
+        }
+        if (block.imageCaption) {
+          lines.push(`*${block.imageCaption}*`);
+        }
+        if (block.imageNotes) {
+          lines.push(`> ${block.imageNotes}`);
+        }
+        lines.push('');
+        break;
+      }
     }
   }
 
@@ -295,6 +312,11 @@ export function exportAsPlainText(doc: PartitionDocument): void {
       case 'code':
         lines.push(`[CODE ${block.codeLanguage || 'text'}${block.codeFilename ? ` — ${block.codeFilename}` : ''}]`);
         lines.push(block.content ?? '');
+        lines.push('');
+        break;
+      case 'image':
+        lines.push(`[IMAGE: ${block.imageCaption || block.imageAlt || 'Image'}]`);
+        if (block.imageNotes) lines.push(block.imageNotes);
         lines.push('');
         break;
     }
@@ -395,6 +417,12 @@ export function exportAsLatex(doc: PartitionDocument): void {
         lines.push('\\begin{verbatim}');
         lines.push(block.content ?? '');
         lines.push('\\end{verbatim}');
+        lines.push('');
+        break;
+      case 'image':
+        lines.push(`\\begin{quote}\n\\textbf{[Image]} ${escapeLatex(block.imageCaption || block.imageAlt || '')}${
+          block.imageNotes ? ` --- ${escapeLatex(block.imageNotes)}` : ''
+        }\n\\end{quote}`);
         lines.push('');
         break;
     }
@@ -763,6 +791,77 @@ export async function buildDocxBlob(doc: PartitionDocument, mode: AppThemeMode):
         children.push(new Paragraph({ text: '', spacing: { after: 120 } }));
         break;
       }
+      case 'image': {
+        const dataUrl = block.imageDataUrl || '';
+        const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|gif|bmp);base64,(.+)$/i);
+        if (match) {
+          try {
+            const rawType = match[1].toLowerCase();
+            const imgType: 'png' | 'jpg' | 'gif' | 'bmp' =
+              rawType === 'jpeg' || rawType === 'jpg'
+                ? 'jpg'
+                : rawType === 'gif'
+                ? 'gif'
+                : rawType === 'bmp'
+                ? 'bmp'
+                : 'png';
+            const binStr = atob(match[2]);
+            const bytes = new Uint8Array(binStr.length);
+            for (let i = 0; i < binStr.length; i++) {
+              bytes[i] = binStr.charCodeAt(i);
+            }
+            const pct = Math.max(25, Math.min(100, block.imageWidthPct ?? 90)) / 100;
+            children.push(
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                children: [
+                  new ImageRun({
+                    type: imgType,
+                    data: bytes,
+                    transformation: {
+                      width: Math.round(480 * pct),
+                      height: Math.round(320 * pct),
+                    },
+                  }),
+                ],
+                spacing: { before: 140, after: 80 },
+              })
+            );
+          } catch {
+            // Fallback to caption if decoding fails
+          }
+        }
+        if (block.imageCaption || block.imageAlt) {
+          children.push(
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              children: [
+                new TextRun({
+                  text: block.imageCaption || block.imageAlt || '',
+                  italics: true,
+                  color: '666666',
+                  size: 18,
+                }),
+              ],
+              spacing: { after: 80 },
+            })
+          );
+        }
+        if (block.imageNotes) {
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: block.imageNotes,
+                  size: baseFontSizeHalfPt,
+                }),
+              ],
+              spacing: { after: 140 },
+            })
+          );
+        }
+        break;
+      }
     }
   }
 
@@ -918,6 +1017,15 @@ export function buildStandaloneHtmlString(doc: PartitionDocument, mode: AppTheme
           <div class="callout-title">${escapeHtml(b.codeFilename || b.codeLanguage || 'Code')}</div>
           <pre style="margin:0;white-space:pre-wrap;font-size:12.5px;">${escapeHtml(b.content ?? '')}</pre>
         </div>`;
+      }
+      case 'image': {
+        const widthPct = Math.max(25, Math.min(100, b.imageWidthPct ?? 100));
+        const imgTag = b.imageDataUrl
+          ? `<img src="${escapeHtml(b.imageDataUrl)}" alt="${escapeHtml(b.imageAlt || b.imageCaption || 'Image')}" style="width:${widthPct}%;max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto;" />`
+          : '';
+        const cap = b.imageCaption ? `<figcaption style="text-align:center;font-size:0.86em;color:${mutedColor};margin-top:8px;">${escapeHtml(b.imageCaption)}</figcaption>` : '';
+        const notes = b.imageNotes ? `<p style="margin-top:8px;font-size:0.92em;">${escapeHtml(b.imageNotes)}</p>` : '';
+        return `<figure style="margin:1.2em 0;break-inside:avoid;">${imgTag}${cap}${notes}</figure>`;
       }
     }
   };

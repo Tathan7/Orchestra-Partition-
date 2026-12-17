@@ -42,6 +42,9 @@ function summarizeBlock(block: PartitionBlock): string {
   if (block.type === 'code') {
     return `[${block.codeLanguage || 'code'}] ${block.codeFilename || ''}\n${(block.content ?? '').slice(0, 140)}`;
   }
+  if (block.type === 'image') {
+    return `[Image] ${block.imageCaption || block.imageAlt || ''}${block.imageNotes ? ` — ${block.imageNotes}` : ''}`;
+  }
   return stripHtmlTags(block.content ?? '');
 }
 
